@@ -106,8 +106,10 @@ class PushService {
   void listen(GoRouter router) {
     if (!_supported || _subs.isNotEmpty) return;
     void open(RemoteMessage m) {
-      final id = m.data['orderId'];
-      if (m.data['type'] == 'order' && id is String && id.isNotEmpty) router.push('/orders/$id');
+      final d = m.data;
+      if (d['type'] == 'order' && d['orderId'] is String) router.push('/orders/${d['orderId']}');
+      // إشعار القرب: يفتح منيو الفرع ده على طول
+      if (d['type'] == 'nearby' && d['branchId'] is String) router.push('/order/${d['branchId']}');
     }
 
     _subs
@@ -122,7 +124,7 @@ class PushService {
         if (messenger == null || !messenger.mounted) return;
         messenger.showSnackBar(SnackBar(
           content: Text([n.title, n.body].whereType<String>().join('\n')),
-          action: m.data['type'] == 'order'
+          action: m.data['type'] == 'order' || m.data['type'] == 'nearby'
               ? SnackBarAction(label: AppLocalizations.of(messenger.context).view, onPressed: () => open(m))
               : null,
         ));

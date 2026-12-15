@@ -1,23 +1,13 @@
 import { FieldValue, getFirestore, Timestamp, type Firestore } from "firebase-admin/firestore";
-import { getMessaging } from "firebase-admin/messaging";
 import { onDocumentUpdatedWithAuthContext } from "firebase-functions/v2/firestore";
-import { logger } from "firebase-functions/v2";
 
-import { cardId as makeCardId, type Card, type Order, type OrderStatus, type UserProfile } from "../models.js";
+import { fcmSender, sendToUser, type PushMessage, type PushSender } from "../lib/push.js";
+import { cardId as makeCardId, type Card, type Order, type OrderStatus } from "../models.js";
+
+export type { PushMessage, PushSender };
 
 /** الطلب من التطبيق بياخد نقطتين بدل نقطة */
 export const ORDER_POINTS = 2;
-
-export interface PushMessage {
-  title: string;
-  body: string;
-  data: Record<string, string>;
-}
-/**
- * بيبعت لأجهزة العميل ويرجّع اللي مبقتش شغالة عشان تتمسح.
- * الأجهزة = Firebase Installation IDs (FID) محفوظة في users.fcmTokens.
- */
-export type PushSender = (fids: string[], msg: PushMessage) => Promise<{ invalidTokens: string[] }>;
 
 export function orderPush(order: Order, orderId: string, status: OrderStatus): PushMessage | null {
   const branch = order.branchName ?? "";
@@ -120,33 +110,9 @@ export async function handleOrderUpdate(
   const msg = orderPush(after, orderId, after.status);
   if (!msg) return { pointsAwarded, notified: false };
 
-  const userRef = db.doc(`users/${after.uid}`);
-  const tokens = ((await userRef.get()).data() as UserProfile | undefined)?.fcmTokens ?? [];
-  if (!tokens.length) return { pointsAwarded, notified: false };
-  try {
-    const { invalidTokens } = await send(tokens, msg);
-    if (invalidTokens.length) await userRef.update({ fcmTokens: FieldValue.arrayRemove(...invalidTokens) });
-    return { pointsAwarded, notified: true };
-  } catch (e) {
-    // الإشعار مش أساسي: النقط اتضافت خلاص
-    logger.warn("order push failed", { orderId, error: String(e) });
-    return { pointsAwarded, notified: false };
-  }
+  const notified = await sendToUser(db, after.uid, { ...msg, channel: "orders" }, send);
+  return { pointsAwarded, notified };
 }
-
-export const fcmSender: PushSender = async (fids, msg) => {
-  const res = await getMessaging().sendEachForMulticast({
-    fids,
-    notification: { title: msg.title, body: msg.body },
-    data: msg.data,
-    android: { priority: "high", notification: { channelId: "orders" } },
-    apns: { payload: { aps: { sound: "default" } } },
-  });
-  const invalidTokens = res.responses
-    .map((r, i) => (!r.success && /not-registered|invalid-registration|invalid-argument/.test(r.error?.code ?? "") ? fids[i] : null))
-    .filter((t): t is string => t !== null);
-  return { invalidTokens };
-};
 
 export const onOrderUpdated = onDocumentUpdatedWithAuthContext("orders/{orderId}", async (event) => {
   const change = event.data;

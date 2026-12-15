@@ -170,5 +170,21 @@
         "type": "String"
       }
     }
-  }
+  },
+  "nearbyTitle": "We'll let you know when you're near your favorite place ☕",
+  "nearbyBody": "When you pass by a branch of a place where you collect points, you'll get a heads-up so you don't miss points or rewards.",
+  "nearbyPoint1": "At most one notification a day per place",
+  "nearbyPoint2": "Only for places where you have a card, while the branch is open",
+  "nearbyPoint3": "We don't track you: your phone only knows when you're near a branch",
+  "nearbyEnable": "Turn on notifications",
+  "nearbyNotNow": "Not now",
+  "nearbyAlwaysHint": "Next, choose \"Allow all the time\" so it works when the app is closed",
+  "nearbyOn": "Nearby notifications are on ✅",
+  "nearbyOnBody": "We'll let you know when you're near one of your places.",
+  "nearbyDisable": "Turn off nearby notifications",
+  "nearbyDeniedLocation": "Without location we can't tell you're nearby. The app works as usual, and you can turn this on later from the menu.",
+  "nearbyDeniedAlways": "We need \"Allow all the time\" to notify you when the app is closed. You can change it in Settings.",
+  "nearbyOpenSettings": "Open settings",
+  "nearbyUnsupported": "Nearby notifications are only available in the mobile app",
+  "nearbyMenu": "Nearby notifications"
 }

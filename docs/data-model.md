@@ -167,6 +167,23 @@
 
 ### `notificationLog/{uid}_{brandId}_{YYYY-MM-DD}`
 `uid, brandId, branchId, template, sentAt` — Functions بس. super_admin يقرأ.
+الـ ID نفسه هو قفل "إشعار واحد في اليوم لكل براند" (التاريخ بتوقيت القاهرة): الـ Function بتعمل `create`، فلو طلبين وصلوا في نفس اللحظة واحد بس بيعدّي.
+
+#### إشعار القرب (`onNearBranch`) — برومبت 7
+التطبيق بيسجّل Geofence لأقرب فروع البراندات اللي العميل عنده فيها كارت (iOS: 20 منطقة بالكتير ← 19 فرع + دايرة "تحديث" حوالين العميل؛ لما يخرج منها التطبيق يعيد الحساب). أول ما يدخل دايرة فرع بينادي `onNearBranch({branchId, lat?, lng?})`.
+
+الـ Function بترجع `{sent: true, template}` أو `{sent: false, reason}` وبتتأكد بالترتيب:
+1. الفرع شغال والاشتراك ساري (`BRANCH_INACTIVE`)، والفرع فاتح دلوقتي بتوقيت القاهرة (`BRANCH_CLOSED`)
+2. لو اتبعت مكان: العميل فعلاً جوه نطاق الفرع + 500 متر سماحية (`TOO_FAR`)
+3. العميل موافق على الإشعارات `notificationsOptIn` (`NOT_OPTED_IN`) وعنده جهاز متسجّل (`NO_DEVICE`)
+4. عنده كارت في البراند (`NO_CARD`)
+5. ماتعلّمش النهارده ومعملش طلب النهارده (غير الملغي) (`VISITED_TODAY`)
+6. مااتبعتلوش إشعار من البراند ده النهارده (`ALREADY_NOTIFIED`)
+
+اختيار القالب: فاضله 1–3 أختام ← `nearReward`؛ آخر ختم من أكتر من 14 يوم ← `winback`؛ غير كده `normal`. القوالب من `brands.notificationTemplates`، ولو مش موجودة الافتراضي (نفس النصوص في `functions/src/nearby/onNearBranch.ts` و`apps/web/src/lib/notification-templates.ts`). الإشعار على قناة `nearby` وفيه `data: {type: "nearby", branchId}`؛ الضغط عليه بيفتح منيو الفرع. لو الإرسال فشل، سجل اليوم بيتمسح عشان محاولة تانية تنفع.
+
+القواعد على القوالب: لو موجودة لازم الـ 3 (`normal, nearReward, winback`) وكل واحد `{title ≤ 65, body ≤ 180}` ومش فاضيين.
+Index: `orders (uid, brandId, createdAt)` لفحص "طلب النهارده".
 
 ---
 

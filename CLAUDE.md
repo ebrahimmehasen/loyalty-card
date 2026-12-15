@@ -38,7 +38,7 @@
 
 ## هيكل الريبو
 - `apps/mobile` → Flutter (العميل). الثيم في `lib/theme/` (`BrandTheme` ThemeExtension + `AppTheme.build`). شاشة نظام التصميم: `lib/debug/design_debug_screen.dart`.
-- `apps/web` → Next.js 16 + Tailwind v4. ثيم البراند: `BrandThemeProvider` بيحط CSS variables. صفحة نظام التصميم: `/design`. اقرأ `apps/web/AGENTS.md` قبل ما تكتب كود Next.
+- `apps/web` → Next.js 16 + Tailwind v4. اللوحة في `/dashboard` (Client-side: Firebase Auth بإيميل وباسورد للموظفين، `components/dashboard/`، وكل الصفحات `instant = false`). قوالب إشعار القرب في `lib/notification-templates.ts` لازم تفضل متطابقة مع `functions/src/nearby/onNearBranch.ts`. ثيم البراند: `BrandThemeProvider` بيحط CSS variables. صفحة نظام التصميم: `/design`. اقرأ `apps/web/AGENTS.md` قبل ما تكتب كود Next.
 - `functions` → Cloud Functions (TypeScript, Node 22). تستات على الـ Emulator: `npm --prefix functions test`. داتا تجريبية: `npm run emulators` ثم `npm run seed`.
 - `packages/design-tokens/tokens.json` → **المصدر الوحيد** للألوان والمسافات والـ Radius والظلال. بعد أي تعديل: `npm run tokens` (بيولّد `apps/web/src/styles/tokens.css` و`apps/mobile/lib/theme/tokens.g.dart`).
 - `readableTextOn(color)` موجودة في `apps/web/src/lib/color.ts` و`apps/mobile/lib/theme/color_utils.dart` بنفس المنطق (WCAG). لازم يفضلوا متطابقين.
@@ -60,4 +60,5 @@
 - صرف المكافأة: `createRedeemCode` (العميل) و`redeemReward` (الكاشير، برومبت 8). التفاصيل في `docs/data-model.md`.
 - الطلب: `features/order` (`cartProvider` سلة لفرع واحد، `menuProvider`، `orderProvider`، `openOrdersProvider`). مسارات: `/order` (اختيار الفرع، `?brand=`) ← `/order/:branchId` (المنيو) ← `/order/:branchId/cart` ← `/orders/:orderId` (التتبّع). `createOrder` بيحسب السعر، و`onOrderUpdated` بيضيف نقطتين لما الطلب يتسلّم. منطق مواعيد الفرع (`isOpenAt`) موجود في `functions/src/lib/time.ts` و`order_models.dart` بنفس الحالات ولازم يفضلوا متطابقين.
 - الإشعارات: `core/push_service.dart` (FCM بالـ FID، بيتحفظ في `users.fcmTokens`). الضغط على إشعار طلب بيفتح `/orders/:id`.
+- إشعارات القرب: `features/nearby` (`NearbyService` + `planRegions` + `nearbyGeofenceCallback` بيتنادى في الخلفية وبينادي `onNearBranch`). شاشة الشرح `/nearby` (إذن "Always" على خطوتين)، وبتظهر مرة واحدة أول ما العميل يبقى عنده كارت. التفاصيل في `docs/data-model.md`.
 - الـ Functions في `europe-west1` (`appFunctions()` في `core/firebase_init.dart`). أكواد أخطاء `stampCard` في `details.code` ومتربوطة بـ `StampFailureCode`.

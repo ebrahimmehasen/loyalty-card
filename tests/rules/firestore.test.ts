@@ -3,6 +3,7 @@ import { assertFails, assertSucceeds, type RulesTestEnvironment } from "@firebas
 import {
   addDoc,
   arrayUnion,
+  deleteField,
   collection,
   deleteDoc,
   doc,
@@ -58,6 +59,27 @@ describe("brands", () => {
       "reward.stampsRequired": 8,
     })
   );
+
+  matrix("owner edits proximity templates", ["ownerA", "admin"], (w) =>
+    updateDoc(doc(fs(w), "brands/brandA"), {
+      "notificationTemplates.normal": { title: "☕ إنت قريب من {brandName}!", body: "فرع {branchName} جنبك" },
+    })
+  );
+
+  test("templates must stay short and complete", async () => {
+    const ref = doc(fs("ownerA"), "brands/brandA");
+    await assertFails(updateDoc(ref, { "notificationTemplates.normal.title": "x".repeat(66) }));
+    await assertFails(updateDoc(ref, { "notificationTemplates.winback.body": "x".repeat(181) }));
+    await assertFails(updateDoc(ref, { "notificationTemplates.normal.body": "" }));
+    await assertFails(updateDoc(ref, { "notificationTemplates.nearReward": deleteField() }));
+    await assertFails(updateDoc(ref, { "notificationTemplates.extra": { title: "t", body: "b" } }));
+    await assertFails(updateDoc(ref, { "notificationTemplates.normal.icon": "x" }));
+    await assertSucceeds(updateDoc(ref, { "notificationTemplates.winback.body": "x".repeat(180) }));
+  });
+
+  test("manager can't edit templates", async () => {
+    await assertFails(updateDoc(doc(fs("managerA1"), "brands/brandA"), { "notificationTemplates.normal.title": "x" }));
+  });
 
   matrix("create brand", ["admin"], (w) => setDoc(doc(fs(w), "brands/new"), brand("جديد", "x")));
   matrix("delete brand", ["admin"], (w) => deleteDoc(doc(fs(w), "brands/brandA")));

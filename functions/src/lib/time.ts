@@ -57,3 +57,17 @@ export function isOpenAt(hours: Hours | undefined, at: Date = new Date()): boole
   }
   return false;
 }
+
+/** بداية اليوم الحالي بتوقيت القاهرة (00:00 القاهرة) كـ Date */
+export function cairoDayStart(at: Date = new Date()): Date {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: CAIRO_TZ,
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(at);
+  const n = (t: string) => Number(parts.find((p) => p.type === t)?.value ?? 0);
+  const sinceMidnight = ((n("hour") * 60 + n("minute")) * 60 + n("second")) * 1000 + at.getMilliseconds();
+  return new Date(at.getTime() - sinceMidnight);
+}

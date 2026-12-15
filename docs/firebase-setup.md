@@ -23,7 +23,7 @@ cd apps/mobile && flutter run --dart-define=FAKE_LOCATION=30.0444,31.2357
 
 ## لما نجهّز مشروع Firebase حقيقي
 1. اعمل مشروع في [Firebase Console](https://console.firebase.google.com) وفعّل:
-   - Authentication → Sign-in method → **Phone**
+   - Authentication → Sign-in method → **Phone** (العملاء) و**Email/Password** (موظفين اللوحة)
    - Firestore، Storage
 2. حط الـ project id في `.firebaserc`.
 3. من `apps/mobile`:
@@ -43,6 +43,11 @@ cd apps/mobile && flutter run --dart-define=FAKE_LOCATION=30.0444,31.2357
    - **iOS:** فعّل Push Notifications وBackground Modes → Remote notifications في Xcode (`aps-environment` في `Runner.entitlements` على `development`، والـ Release بياخد production من الـ signing)، وارفع APNs Auth Key (خطوة 5).
    - **Android:** قناة `orders` بتتعمل في `MainActivity.kt`، وإذن `POST_NOTIFICATIONS` (Android 13+) بيتطلب بعد أول طلب.
    - الـ Emulator مش بيبعت إشعارات حقيقية: الـ trigger بيشتغل والإرسال بيفشل بهدوء من غير ما يأثر على النقط.
+10. **إشعارات القرب (Geofencing، مكتبة `native_geofence`):**
+    - **Android:** إذن `ACCESS_BACKGROUND_LOCATION` محتاج **تصريح في Play Console** (Policy → App content → Location permissions) مع فيديو قصير بيشرح الميزة، وإلا التطبيق هيترفض. قناة `nearby` بتتعمل في `MainActivity.kt`. الـ Geofences بترجع بعد إعادة تشغيل الموبايل (`RECEIVE_BOOT_COMPLETED`).
+    - **iOS:** نص `NSLocationAlwaysAndWhenInUseUsageDescription` في `Info.plist`. مش محتاجين Background Mode للـ location (الـ region monitoring بيصحّي التطبيق لوحده). المشروع بيستخدم Swift Package Manager (مفيش Podfile)، و`permission_handler` بيحدد الأذونات من مفاتيح `Info.plist`. أول build على آيفون حقيقي: اتأكد إن طلب "Always" بيظهر بعد "While Using".
+    - iOS بيسمح بـ 20 منطقة بس: التطبيق بيسجّل أقرب 19 فرع + دايرة تحديث.
+    - الـ Geofencing ما بيشتغلش على الويب ولا على المحاكي من غير ما تحدد مكان وهمي (Android Emulator: Extended controls → Location؛ iOS Simulator: Features → Location).
 
 ## روابط الـ QR (App Links / Universal Links)
 الـ QR فيه `https://{الدومين}/s/{qrToken}`. لو التطبيق متسطّب الرابط بيفتحه على طول، ولو لأ بيفتح صفحة الويب اللي فيها زراير التحميل.

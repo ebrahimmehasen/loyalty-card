@@ -46,6 +46,17 @@ service cloud.firestore {
             && onlyChanges(['name', 'logo', 'theme', 'reward', 'notificationTemplates'])
             && validBrandUpdate());
 
+      // قوالب إشعار القرب: التلاتة موجودين، عنوان ≤ 65 ونص ≤ 180 (حدود شاشة الموبايل)
+      function validTemplate(t) {
+        return t is map && t.keys().hasOnly(['title', 'body'])
+          && t.title is string && t.title.size() >= 1 && t.title.size() <= 65
+          && t.body is string && t.body.size() >= 1 && t.body.size() <= 180;
+      }
+      function validTemplates(ts) {
+        return ts == null || (ts is map && ts.keys().hasOnly(['normal', 'nearReward', 'winback'])
+          && validTemplate(ts.normal) && validTemplate(ts.nearReward) && validTemplate(ts.winback));
+      }
+
       function validBrandUpdate() {
         let d = request.resource.data;
         return d.name is string && d.name.size() > 0 && d.name.size() <= 80
@@ -54,7 +65,8 @@ service cloud.firestore {
           && d.theme.stampIcon in ['cup', 'donut', 'star', 'custom']
           && d.reward.stampsRequired is int
           && d.reward.stampsRequired >= 3 && d.reward.stampsRequired <= 30
-          && d.reward.rewardTitle is string && d.reward.rewardTitle.size() > 0;
+          && d.reward.rewardTitle is string && d.reward.rewardTitle.size() > 0
+          && validTemplates(d.get('notificationTemplates', null));
       }
     }
 

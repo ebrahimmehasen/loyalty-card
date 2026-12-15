@@ -565,4 +565,58 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get view => 'عرض';
+
+  @override
+  String get nearbyTitle => 'هنقولك لما تبقى قريب من مكانك المفضل ☕';
+
+  @override
+  String get nearbyBody =>
+      'لما تعدّي جنب فرع من الأماكن اللي بتجمع فيها نقط، هيوصلك إشعار عشان متفوّتش النقط ولا المكافأة.';
+
+  @override
+  String get nearbyPoint1 => 'إشعار واحد بالكتير في اليوم لكل مكان';
+
+  @override
+  String get nearbyPoint2 =>
+      'بس للأماكن اللي عندك فيها كارت، ووقت ما الفرع فاتح';
+
+  @override
+  String get nearbyPoint3 =>
+      'مش بنتتبّع مكانك: الموبايل بس بيعرف لما تقرب من فرع';
+
+  @override
+  String get nearbyEnable => 'فعّل الإشعارات';
+
+  @override
+  String get nearbyNotNow => 'مش دلوقتي';
+
+  @override
+  String get nearbyAlwaysHint =>
+      'في الخطوة الجاية اختار «السماح دايماً» عشان الإشعار يوصلك والتطبيق مقفول';
+
+  @override
+  String get nearbyOn => 'إشعارات القرب شغالة ✅';
+
+  @override
+  String get nearbyOnBody => 'هنقولك لما تقرب من فرع من أماكنك.';
+
+  @override
+  String get nearbyDisable => 'إيقاف إشعارات القرب';
+
+  @override
+  String get nearbyDeniedLocation =>
+      'من غير اللوكيشن مش هنقدر نعرف إنك قريب. التطبيق شغال عادي، وتقدر تفعّلها بعدين من القائمة.';
+
+  @override
+  String get nearbyDeniedAlways =>
+      'محتاجين «السماح دايماً» عشان الإشعار يوصلك والتطبيق مقفول. تقدر تغيّرها من الإعدادات.';
+
+  @override
+  String get nearbyOpenSettings => 'افتح الإعدادات';
+
+  @override
+  String get nearbyUnsupported => 'إشعارات القرب متاحة على تطبيق الموبايل بس';
+
+  @override
+  String get nearbyMenu => 'إشعارات القرب';
 }

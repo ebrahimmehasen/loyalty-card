@@ -15,6 +15,7 @@ import 'core/pending_branch_token.dart';
 import 'features/stamp/data/qr_link.dart';
 import 'features/stamp/ui/scanner_screen.dart';
 import 'features/stamp/ui/stamp_screen.dart';
+import 'features/nearby/ui/nearby_intro_screen.dart';
 import 'features/order/ui/branch_picker_screen.dart';
 import 'features/order/ui/cart_screen.dart';
 import 'features/order/ui/menu_screen.dart';
@@ -95,6 +96,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: '/nearby',
+        pageBuilder: (_, _) => const MaterialPage(fullscreenDialog: true, child: NearbyIntroScreen()),
       ),
       GoRoute(path: '/orders/:orderId', builder: (_, s) => OrderTrackingScreen(orderId: s.pathParameters['orderId']!)),
       GoRoute(

@@ -1063,6 +1063,102 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عرض'**
   String get view;
+
+  /// No description provided for @nearbyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'هنقولك لما تبقى قريب من مكانك المفضل ☕'**
+  String get nearbyTitle;
+
+  /// No description provided for @nearbyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لما تعدّي جنب فرع من الأماكن اللي بتجمع فيها نقط، هيوصلك إشعار عشان متفوّتش النقط ولا المكافأة.'**
+  String get nearbyBody;
+
+  /// No description provided for @nearbyPoint1.
+  ///
+  /// In ar, this message translates to:
+  /// **'إشعار واحد بالكتير في اليوم لكل مكان'**
+  String get nearbyPoint1;
+
+  /// No description provided for @nearbyPoint2.
+  ///
+  /// In ar, this message translates to:
+  /// **'بس للأماكن اللي عندك فيها كارت، ووقت ما الفرع فاتح'**
+  String get nearbyPoint2;
+
+  /// No description provided for @nearbyPoint3.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش بنتتبّع مكانك: الموبايل بس بيعرف لما تقرب من فرع'**
+  String get nearbyPoint3;
+
+  /// No description provided for @nearbyEnable.
+  ///
+  /// In ar, this message translates to:
+  /// **'فعّل الإشعارات'**
+  String get nearbyEnable;
+
+  /// No description provided for @nearbyNotNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش دلوقتي'**
+  String get nearbyNotNow;
+
+  /// No description provided for @nearbyAlwaysHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الخطوة الجاية اختار «السماح دايماً» عشان الإشعار يوصلك والتطبيق مقفول'**
+  String get nearbyAlwaysHint;
+
+  /// No description provided for @nearbyOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إشعارات القرب شغالة ✅'**
+  String get nearbyOn;
+
+  /// No description provided for @nearbyOnBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هنقولك لما تقرب من فرع من أماكنك.'**
+  String get nearbyOnBody;
+
+  /// No description provided for @nearbyDisable.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف إشعارات القرب'**
+  String get nearbyDisable;
+
+  /// No description provided for @nearbyDeniedLocation.
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير اللوكيشن مش هنقدر نعرف إنك قريب. التطبيق شغال عادي، وتقدر تفعّلها بعدين من القائمة.'**
+  String get nearbyDeniedLocation;
+
+  /// No description provided for @nearbyDeniedAlways.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتاجين «السماح دايماً» عشان الإشعار يوصلك والتطبيق مقفول. تقدر تغيّرها من الإعدادات.'**
+  String get nearbyDeniedAlways;
+
+  /// No description provided for @nearbyOpenSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح الإعدادات'**
+  String get nearbyOpenSettings;
+
+  /// No description provided for @nearbyUnsupported.
+  ///
+  /// In ar, this message translates to:
+  /// **'إشعارات القرب متاحة على تطبيق الموبايل بس'**
+  String get nearbyUnsupported;
+
+  /// No description provided for @nearbyMenu.
+  ///
+  /// In ar, this message translates to:
+  /// **'إشعارات القرب'**
+  String get nearbyMenu;
 }
 
 class _AppLocalizationsDelegate

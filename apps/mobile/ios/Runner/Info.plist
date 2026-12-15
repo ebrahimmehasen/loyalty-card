@@ -81,6 +81,8 @@
 	<string>عشان تعمل Scan لـ QR الفرع وتصوّر صورة بروفايلك</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>عشان تختار صورة لبروفايلك</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>عشان نقولك لما تبقى قريب من مكان بتجمع فيه نقط، حتى والتطبيق مقفول. مش بنتتبّع مكانك، الموبايل بس بيعرف لما تدخل نطاق فرع.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>بنستخدم مكانك وقت الـ Scan بس، عشان نتأكد إنك جوه الفرع والكارت يتعلّم</string>
 	<key>FlutterDeepLinkingEnabled</key>

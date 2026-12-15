@@ -13,6 +13,7 @@ export { stampCard } from "./stamp/stampCard.js";
 export { createRedeemCode, redeemReward } from "./reward/redeem.js";
 export { createOrder } from "./order/createOrder.js";
 export { onOrderUpdated } from "./order/onOrderUpdated.js";
+export { onNearBranch } from "./nearby/onNearBranch.js";
 
 /** Health check */
 export const ping = onRequest((_req, res) => {

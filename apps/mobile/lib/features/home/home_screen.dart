@@ -10,7 +10,9 @@ import '../../theme/app_theme.dart';
 import '../../theme/tokens.g.dart';
 import '../auth/data/auth_repository.dart';
 import '../auth/data/profile_repository.dart';
+import '../nearby/data/nearby_service.dart';
 import '../order/data/order_models.dart';
+import '../wallet/data/wallet_repository.dart';
 import '../order/data/order_repository.dart';
 import '../order/ui/order_tracking_screen.dart' show orderCode;
 import '../wallet/ui/wallet_view.dart';
@@ -33,7 +35,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       final push = ref.read(pushServiceProvider);
       push.registerIfAllowed();
       push.listen(GoRouter.of(context));
+      ref.read(nearbyServiceProvider).syncIfEnabled();
     });
+  }
+
+  /// أول كارت للعميل = اللحظة اللي إشعار القرب يبقى له معنى: نعرض الشرح مرة واحدة
+  Future<void> _maybeOfferNearby(int cardCount) async {
+    final nearby = ref.read(nearbyServiceProvider);
+    if (cardCount == 0 || !NearbyService.isSupported || await nearby.wasPrompted()) return;
+    if (mounted) context.push('/nearby');
   }
 
   Future<void> _resumePendingStamp() async {
@@ -46,6 +56,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final l = AppLocalizations.of(context);
     final p = context.palette;
     final profile = ref.watch(currentProfileProvider).value;
+    // كارت جديد (براند جديد) = فروع جديدة تتسجّل
+    ref.listen(myCardsProvider.select((c) => c.value?.map((x) => x.brandId).toSet().length ?? 0), (prev, next) {
+      if (prev == next) return;
+      ref.read(nearbyServiceProvider).syncIfEnabled();
+      _maybeOfferNearby(next);
+    });
 
     return Scaffold(
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
@@ -88,11 +104,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             icon: const Icon(Icons.more_vert_rounded),
             onSelected: (v) {
               if (v == 'design') context.push('/debug/design');
+              if (v == 'nearby') context.push('/nearby');
               if (v == 'signout') {
-                ref.read(pushServiceProvider).unregister().whenComplete(() => ref.read(authRepositoryProvider).signOut());
+                Future.wait([
+                  ref.read(pushServiceProvider).unregister(),
+                  ref.read(nearbyServiceProvider).disable(),
+                ]).whenComplete(() => ref.read(authRepositoryProvider).signOut());
               }
             },
             itemBuilder: (_) => [
+              PopupMenuItem(value: 'nearby', child: Text(l.nearbyMenu)),
               if (kDebugMode) PopupMenuItem(value: 'design', child: Text(l.designSystem)),
               PopupMenuItem(value: 'signout', child: Text(l.signOut)),
             ],

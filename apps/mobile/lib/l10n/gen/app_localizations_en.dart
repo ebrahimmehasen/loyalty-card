@@ -567,4 +567,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get view => 'View';
+
+  @override
+  String get nearbyTitle =>
+      'We\'ll let you know when you\'re near your favorite place ☕';
+
+  @override
+  String get nearbyBody =>
+      'When you pass by a branch of a place where you collect points, you\'ll get a heads-up so you don\'t miss points or rewards.';
+
+  @override
+  String get nearbyPoint1 => 'At most one notification a day per place';
+
+  @override
+  String get nearbyPoint2 =>
+      'Only for places where you have a card, while the branch is open';
+
+  @override
+  String get nearbyPoint3 =>
+      'We don\'t track you: your phone only knows when you\'re near a branch';
+
+  @override
+  String get nearbyEnable => 'Turn on notifications';
+
+  @override
+  String get nearbyNotNow => 'Not now';
+
+  @override
+  String get nearbyAlwaysHint =>
+      'Next, choose \"Allow all the time\" so it works when the app is closed';
+
+  @override
+  String get nearbyOn => 'Nearby notifications are on ✅';
+
+  @override
+  String get nearbyOnBody =>
+      'We\'ll let you know when you\'re near one of your places.';
+
+  @override
+  String get nearbyDisable => 'Turn off nearby notifications';
+
+  @override
+  String get nearbyDeniedLocation =>
+      'Without location we can\'t tell you\'re nearby. The app works as usual, and you can turn this on later from the menu.';
+
+  @override
+  String get nearbyDeniedAlways =>
+      'We need \"Allow all the time\" to notify you when the app is closed. You can change it in Settings.';
+
+  @override
+  String get nearbyOpenSettings => 'Open settings';
+
+  @override
+  String get nearbyUnsupported =>
+      'Nearby notifications are only available in the mobile app';
+
+  @override
+  String get nearbyMenu => 'Nearby notifications';
 }
