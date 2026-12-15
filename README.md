@@ -7,3 +7,22 @@
 - **Backend:** Firebase (Auth, Firestore, Storage, Cloud Functions, FCM)
 
 البلان الكامل: [docs/Loyalty-Card-Plan.md](docs/Loyalty-Card-Plan.md)
+
+## الهيكل
+
+```
+apps/mobile               Flutter (Android + iOS)
+apps/web                  Next.js (App Router) + Tailwind
+functions                 Firebase Cloud Functions (TypeScript)
+packages/design-tokens    tokens.json — مصدر نظام التصميم
+scripts/gen-tokens.mjs    بيولّد توكنز الويب وFlutter
+```
+
+## التشغيل
+
+```bash
+npm run tokens            # بعد أي تعديل في tokens.json
+npm --prefix apps/web install && npm run web:dev    # ثم افتح http://localhost:3000/design
+cd apps/mobile && flutter pub get && flutter run    # بيفتح على شاشة نظام التصميم
+npm --prefix functions install && npm run functions:build
+```

@@ -1,0 +1,55 @@
+/* AUTO-GENERATED from packages/design-tokens/tokens.json — لا تعدّل يدوياً. شغّل npm run tokens */
+
+:root {
+  --primary: #6B4226;
+  --accent: #E8A33D;
+  --background: #FAF7F2;
+  --surface: #FFFFFF;
+  --surface-muted: #F3EDE4;
+  --border: #E7DED3;
+  --text: #1F1A17;
+  --muted: #7A6F66;
+  --success: #2E7D5B;
+  --danger: #C0392B;
+  --warning: #B7791F;
+  --info: #2F6690;
+  --lc-space-xs: 4px;
+  --lc-space-sm: 8px;
+  --lc-space-md: 12px;
+  --lc-space-lg: 16px;
+  --lc-space-xl: 24px;
+  --lc-space-2xl: 32px;
+  --lc-space-3xl: 48px;
+  --lc-radius-sm: 10px;
+  --lc-radius-md: 16px;
+  --lc-radius-lg: 20px;
+  --lc-radius-xl: 24px;
+  --lc-radius-full: 999px;
+  --lc-shadow-sm: 0 1px 2px rgba(31, 26, 23, 0.06);
+  --lc-shadow-md: 0 4px 16px rgba(31, 26, 23, 0.08);
+  --lc-shadow-lg: 0 12px 32px rgba(31, 26, 23, 0.12);
+  --lc-text-caption: 0.75rem;
+  --lc-text-small: 0.875rem;
+  --lc-text-body: 1rem;
+  --lc-text-title: 1.25rem;
+  --lc-text-headline: 1.5rem;
+  --lc-text-display: 2rem;
+}
+
+.dark {
+  --primary: #C08A5E;
+  --accent: #F0B45A;
+  --background: #14110F;
+  --surface: #1E1A17;
+  --surface-muted: #29231F;
+  --border: #3A322C;
+  --text: #F5EFE8;
+  --muted: #A89C91;
+  --success: #4FB386;
+  --danger: #E2604F;
+  --warning: #E0A23B;
+  --info: #6FA8D6;
+  --lc-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.18);
+  --lc-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.24);
+  --lc-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.36);
+}

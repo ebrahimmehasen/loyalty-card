@@ -1,0 +1,11 @@
+{
+  "name": "loyalty-card",
+  "private": true,
+  "scripts": {
+    "tokens": "node scripts/gen-tokens.mjs",
+    "web:dev": "npm --prefix apps/web run dev",
+    "web:build": "npm --prefix apps/web run build",
+    "functions:build": "npm --prefix functions run build",
+    "mobile:run": "cd apps/mobile && flutter run"
+  }
+}

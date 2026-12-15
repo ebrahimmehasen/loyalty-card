@@ -35,3 +35,10 @@
 
 ## Git
 - الريبو Public على GitHub. أي تغيير يتعمله commit ويترفع (push) على طول.
+
+## هيكل الريبو
+- `apps/mobile` → Flutter (العميل). الثيم في `lib/theme/` (`BrandTheme` ThemeExtension + `AppTheme.build`). شاشة نظام التصميم: `lib/debug/design_debug_screen.dart`.
+- `apps/web` → Next.js 16 + Tailwind v4. ثيم البراند: `BrandThemeProvider` بيحط CSS variables. صفحة نظام التصميم: `/design`. اقرأ `apps/web/AGENTS.md` قبل ما تكتب كود Next.
+- `functions` → Cloud Functions (TypeScript, Node 22).
+- `packages/design-tokens/tokens.json` → **المصدر الوحيد** للألوان والمسافات والـ Radius والظلال. بعد أي تعديل: `npm run tokens` (بيولّد `apps/web/src/styles/tokens.css` و`apps/mobile/lib/theme/tokens.g.dart`).
+- `readableTextOn(color)` موجودة في `apps/web/src/lib/color.ts` و`apps/mobile/lib/theme/color_utils.dart` بنفس المنطق (WCAG). لازم يفضلوا متطابقين.
