@@ -98,6 +98,7 @@ export async function seed(env: RulesTestEnvironment) {
       put("users/cust2", { name: "عميل 2", phone: "+201000000002", role: "customer", fcmTokens: [], notificationsOptIn: false, createdAt: now }),
       put("cards/brandA_cust1", { brandId: "brandA", uid: "cust1", customerName: "عميل 1", stamps: 3, totalStampsEver: 3, rewardsRedeemed: 0, joinedAt: now, joinedBranchId: "branchA1" }),
       put("cards/brandB_cust2", { brandId: "brandB", uid: "cust2", customerName: "عميل 2", stamps: 1, totalStampsEver: 1, rewardsRedeemed: 0, joinedAt: now, joinedBranchId: "branchB1" }),
+      put("redeemCodes/codeA", { cardId: "brandA_cust1", brandId: "brandA", uid: "cust1", createdAt: now, expiresAt: now }),
       put("stampEvents/eA", { cardId: "brandA_cust1", brandId: "brandA", uid: "cust1", branchId: "branchA1", type: "scan", points: 1, createdAt: now }),
       put("stampEvents/eB", { cardId: "brandB_cust2", brandId: "brandB", uid: "cust2", branchId: "branchB1", type: "scan", points: 1, createdAt: now }),
       put("menus/branchA1/categories/c1", { name: "مشروبات", order: 0, isAvailable: true }),

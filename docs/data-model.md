@@ -15,7 +15,7 @@
 > **إضافة على البلان:** `branchIds` claim، عشان القواعد تعرف مدير الفرع بيدير أنهي فرع من غير ما تقرأ مستندات زيادة.
 
 ## القاعدة الذهبية
-- `cards` و`stampEvents` و`notificationLog`: **مفيش أي كتابة من أي client** (ولا حتى super_admin). كل تغيير في النقط بيعدّي على Cloud Function، فكل نقطة ليها stampEvent في السجل.
+- `cards` و`stampEvents` و`redeemCodes` و`notificationLog`: **مفيش أي كتابة من أي client** (ولا حتى super_admin). كل تغيير في النقط بيعدّي على Cloud Function، فكل نقطة ليها stampEvent في السجل.
 - `orders`: الإنشاء من Function بس (`createOrder`) عشان الأسعار تتحسب من السيرفر. الموظفين يغيّروا الحالة لقدّام بس.
 
 ---
@@ -83,6 +83,7 @@
 | stamps | number (الحالي) |
 | totalStampsEver | number |
 | rewardsRedeemed | number |
+| lastRedeemedAt | timestamp? |
 | lastStampAt | timestamp? |
 | lastScanDate | string `YYYY-MM-DD` بتوقيت القاهرة — **إضافة**: لقاعدة "مرة في اليوم" |
 | lastVisitBranchId | string |
@@ -97,13 +98,32 @@
 | cardId | string |
 | brandId, uid | string — **إضافة** عشان القواعد والاستعلامات |
 | branchId | string |
+| branchName | string — **إضافة**: اسم الفرع وقت الحدث، لسجل الزيارات من غير قراية إضافية |
 | type | `scan` \| `order` \| `manual` \| `redeem` |
 | points | number (سالب في redeem) |
 | orderId | string? |
 | location | GeoPoint? |
+| redeemedBy | string? — الموظف اللي صرف (في redeem) |
 | createdAt | timestamp |
 
-نفس صلاحيات `cards`.
+نفس صلاحيات `cards`. التطبيق بيقرا السجل بـ `uid` + `brandId` مترتب بـ `createdAt` (Index في `firestore.indexes.json`).
+
+### `redeemCodes/{code}` — **إضافة**: QR صرف المكافأة
+| Field | Type |
+|---|---|
+| cardId, brandId, uid | string |
+| createdAt, expiresAt | timestamp (صالح **دقيقتين**) |
+| usedAt, usedBy, usedBranchId | لما يتصرف (مرة واحدة بس) |
+
+الكود نفسه هو الـ id: عشوائي 128 bit. محتوى الـ QR: `LCR1:{code}`. **محدش يقرا أو يكتب** من أي client.
+
+**الصرف:**
+1. العميل: `createRedeemCode({cardId})`. لازم الكارت بتاعه، والأختام ≥ `stampsRequired`.
+2. الكاشير (لوحة الفرع، برومبت 8): `redeemReward({code, branchId})`. لازم يكون super_admin، أو صاحب البراند، أو مدير الفرع ده. الـ Function بتتأكد من الصلاحية والانتهاء وإن الكود ماتصرفش قبل كده، وبتعيد حساب الأختام.
+3. في Transaction واحدة: `stamps -= stampsRequired`، و`rewardsRedeemed + 1`، والكود يتعلّم إنه اتصرف، وstampEvent من نوع `redeem`.
+4. التطبيق شايف الكارت Realtime، فأول ما `rewardsRedeemed` يزيد بيعرض "بالهنا والشفا".
+
+**تعديل على البلان:** البلان بيقول "تصفّر الأختام". إحنا بنخصم عدد المكافأة بس. لو العميل كمّل 10 من 10 الاتنين واحد، بس لو اتعلّم مرة زيادة بعد ما كمّل الختم ده مش بيضيع عليه.
 
 ### `menus/{branchId}/categories/{id}` و `menus/{branchId}/items/{id}`
 - category: `name, order, isAvailable`

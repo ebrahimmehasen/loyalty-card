@@ -2,7 +2,7 @@ rules_version = '2';
 
 // الشرح الكامل: docs/data-model.md
 // الصلاحيات من Custom Claims: role, brandIds, branchIds
-// القاعدة الذهبية: cards و stampEvents و notificationLog مفيهاش كتابة من أي client.
+// القاعدة الذهبية: cards و stampEvents و redeemCodes و notificationLog مفيهاش كتابة من أي client.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -213,6 +213,13 @@ service cloud.firestore {
     match /notificationLog/{logId} {
       allow read: if isSuper();
       allow write: if false;
+    }
+
+    // ---------- redeemCodes (Functions بس) ----------
+    // QR صرف المكافأة. محدش يقراه ولا يكتبه: العميل بياخد الكود من createRedeemCode،
+    // وبيعرف إنه اتصرف من الكارت نفسه (rewardsRedeemed).
+    match /redeemCodes/{code} {
+      allow read, write: if false;
     }
 
     // أي حاجة تانية مقفولة

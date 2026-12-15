@@ -10,6 +10,7 @@ initializeApp();
 setGlobalOptions({ region: "europe-west1", maxInstances: 10 });
 
 export { stampCard } from "./stamp/stampCard.js";
+export { createRedeemCode, redeemReward } from "./reward/redeem.js";
 
 /** Health check */
 export const ping = onRequest((_req, res) => {

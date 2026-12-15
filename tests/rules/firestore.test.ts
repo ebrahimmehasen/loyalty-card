@@ -7,6 +7,8 @@ import {
   doc,
   getDoc,
   getDocs,
+  limit,
+  orderBy,
   query,
   serverTimestamp,
   setDoc,
@@ -208,6 +210,22 @@ describe("stampEvents", () => {
   matrix("create event (nobody)", [], (w) =>
     addDoc(collection(fs(w), "stampEvents"), { cardId: "brandA_cust1", brandId: "brandA", uid: "cust1", type: "scan", points: 5 })
   );
+  test("customer lists own history (sorted, as the app does)", async () => {
+    await assertSucceeds(
+      getDocs(query(collection(fs("customer"), "stampEvents"), where("uid", "==", "cust1"), where("brandId", "==", "brandA"), orderBy("createdAt", "desc"), limit(50)))
+    );
+    await assertFails(getDocs(query(collection(fs("otherCustomer"), "stampEvents"), where("brandId", "==", "brandA"))));
+  });
+});
+
+// ===================== redeemCodes =====================
+describe("redeemCodes", () => {
+  // حتى صاحب الكارت: الكود بيوصله من الـ Function بس
+  matrix("read (nobody)", [], (w) => getDoc(doc(fs(w), "redeemCodes/codeA")));
+  matrix("create (nobody)", [], (w) =>
+    setDoc(doc(fs(w), "redeemCodes/forged"), { cardId: "brandA_cust1", brandId: "brandA", uid: "cust1" })
+  );
+  matrix("mark used (nobody)", [], (w) => updateDoc(doc(fs(w), "redeemCodes/codeA"), { usedAt: "now" }));
 });
 
 // ===================== menus =====================

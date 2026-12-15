@@ -607,6 +607,150 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'جرّب تاني بعد شوية.'**
   String get errGenericBody;
+
+  /// No description provided for @rewardReadyOnCard.
+  ///
+  /// In ar, this message translates to:
+  /// **'🎉 جاهزة: {reward}'**
+  String rewardReadyOnCard(String reward);
+
+  /// No description provided for @walletTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كروتي'**
+  String get walletTitle;
+
+  /// No description provided for @walletCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{كارت واحد} =2{كارتين} few{{count} كروت} other{{count} كارت}}'**
+  String walletCount(int count);
+
+  /// No description provided for @useReward.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدم المكافأة'**
+  String get useReward;
+
+  /// No description provided for @redeemTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورّي الكود للكاشير'**
+  String get redeemTitle;
+
+  /// No description provided for @redeemBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكاشير هيعمله Scan عشان تاخد {reward}'**
+  String redeemBody(String reward);
+
+  /// No description provided for @redeemExpiresIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود صالح لمدة {time}'**
+  String redeemExpiresIn(String time);
+
+  /// No description provided for @redeemExpired.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود خلص وقته'**
+  String get redeemExpired;
+
+  /// No description provided for @redeemNewCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعمل كود جديد'**
+  String get redeemNewCode;
+
+  /// No description provided for @redeemDoneTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالهنا والشفا ☕'**
+  String get redeemDoneTitle;
+
+  /// No description provided for @redeemDoneBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصرفت {reward}. الكارت بدأ من جديد'**
+  String redeemDoneBody(String reward);
+
+  /// No description provided for @redeemNotEnough.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه الأختام مش كفاية للمكافأة'**
+  String get redeemNotEnough;
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل الزيارات'**
+  String get historyTitle;
+
+  /// No description provided for @historyEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش زيارات'**
+  String get historyEmpty;
+
+  /// No description provided for @visitScan.
+  ///
+  /// In ar, this message translates to:
+  /// **'Scan في الفرع'**
+  String get visitScan;
+
+  /// No description provided for @visitOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب من التطبيق'**
+  String get visitOrder;
+
+  /// No description provided for @visitManual.
+  ///
+  /// In ar, this message translates to:
+  /// **'ختم من الكاشير'**
+  String get visitManual;
+
+  /// No description provided for @visitRedeem.
+  ///
+  /// In ar, this message translates to:
+  /// **'صرف مكافأة'**
+  String get visitRedeem;
+
+  /// No description provided for @statStamps.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الأختام'**
+  String get statStamps;
+
+  /// No description provided for @statRewards.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكافآت اتصرفت'**
+  String get statRewards;
+
+  /// No description provided for @statSince.
+  ///
+  /// In ar, this message translates to:
+  /// **'عضو من'**
+  String get statSince;
+
+  /// No description provided for @rewardReadyBanner.
+  ///
+  /// In ar, this message translates to:
+  /// **'المكافأة جاهزة! 🎉'**
+  String get rewardReadyBanner;
+
+  /// No description provided for @rewardReadyBannerBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'{reward} مستنيك في أي فرع من {brand}'**
+  String rewardReadyBannerBody(String reward, String brand);
+
+  /// No description provided for @loadError.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرناش نحمّل البيانات'**
+  String get loadError;
 }
 
 class _AppLocalizationsDelegate

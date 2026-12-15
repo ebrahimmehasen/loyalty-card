@@ -142,5 +142,74 @@
   "errNetworkTitle": "مفيش إنترنت 📶",
   "errNetworkBody": "اتأكد من الاتصال وجرّب تاني.",
   "errGenericTitle": "حصلت مشكلة",
-  "errGenericBody": "جرّب تاني بعد شوية."
+  "errGenericBody": "جرّب تاني بعد شوية.",
+  "rewardReadyOnCard": "🎉 جاهزة: {reward}",
+  "@rewardReadyOnCard": {
+    "placeholders": {
+      "reward": {
+        "type": "String"
+      }
+    }
+  },
+  "walletTitle": "كروتي",
+  "walletCount": "{count, plural, =1{كارت واحد} =2{كارتين} few{{count} كروت} other{{count} كارت}}",
+  "@walletCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "useReward": "استخدم المكافأة",
+  "redeemTitle": "ورّي الكود للكاشير",
+  "redeemBody": "الكاشير هيعمله Scan عشان تاخد {reward}",
+  "@redeemBody": {
+    "placeholders": {
+      "reward": {
+        "type": "String"
+      }
+    }
+  },
+  "redeemExpiresIn": "الكود صالح لمدة {time}",
+  "@redeemExpiresIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "redeemExpired": "الكود خلص وقته",
+  "redeemNewCode": "اعمل كود جديد",
+  "redeemDoneTitle": "بالهنا والشفا ☕",
+  "redeemDoneBody": "اتصرفت {reward}. الكارت بدأ من جديد",
+  "@redeemDoneBody": {
+    "placeholders": {
+      "reward": {
+        "type": "String"
+      }
+    }
+  },
+  "redeemNotEnough": "لسه الأختام مش كفاية للمكافأة",
+  "historyTitle": "سجل الزيارات",
+  "historyEmpty": "لسه مفيش زيارات",
+  "visitScan": "Scan في الفرع",
+  "visitOrder": "طلب من التطبيق",
+  "visitManual": "ختم من الكاشير",
+  "visitRedeem": "صرف مكافأة",
+  "statStamps": "كل الأختام",
+  "statRewards": "مكافآت اتصرفت",
+  "statSince": "عضو من",
+  "rewardReadyBanner": "المكافأة جاهزة! 🎉",
+  "rewardReadyBannerBody": "{reward} مستنيك في أي فرع من {brand}",
+  "@rewardReadyBannerBody": {
+    "placeholders": {
+      "reward": {
+        "type": "String"
+      },
+      "brand": {
+        "type": "String"
+      }
+    }
+  },
+  "loadError": "مقدرناش نحمّل البيانات"
 }

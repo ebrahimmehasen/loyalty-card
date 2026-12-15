@@ -289,4 +289,94 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errGenericBody => 'Try again in a bit.';
+
+  @override
+  String rewardReadyOnCard(String reward) {
+    return '🎉 Ready: $reward';
+  }
+
+  @override
+  String get walletTitle => 'My cards';
+
+  @override
+  String walletCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cards',
+      one: '1 card',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get useReward => 'Use reward';
+
+  @override
+  String get redeemTitle => 'Show this to the cashier';
+
+  @override
+  String redeemBody(String reward) {
+    return 'The cashier scans it to give you $reward';
+  }
+
+  @override
+  String redeemExpiresIn(String time) {
+    return 'Code valid for $time';
+  }
+
+  @override
+  String get redeemExpired => 'This code has expired';
+
+  @override
+  String get redeemNewCode => 'Get a new code';
+
+  @override
+  String get redeemDoneTitle => 'Enjoy ☕';
+
+  @override
+  String redeemDoneBody(String reward) {
+    return '$reward redeemed. Your card starts over';
+  }
+
+  @override
+  String get redeemNotEnough => 'Not enough stamps for the reward yet';
+
+  @override
+  String get historyTitle => 'Visit history';
+
+  @override
+  String get historyEmpty => 'No visits yet';
+
+  @override
+  String get visitScan => 'Scan at branch';
+
+  @override
+  String get visitOrder => 'In-app order';
+
+  @override
+  String get visitManual => 'Stamp by cashier';
+
+  @override
+  String get visitRedeem => 'Reward redeemed';
+
+  @override
+  String get statStamps => 'Total stamps';
+
+  @override
+  String get statRewards => 'Rewards redeemed';
+
+  @override
+  String get statSince => 'Member since';
+
+  @override
+  String get rewardReadyBanner => 'Your reward is ready! 🎉';
+
+  @override
+  String rewardReadyBannerBody(String reward, String brand) {
+    return '$reward is waiting at any $brand branch';
+  }
+
+  @override
+  String get loadError => 'Couldn\'t load data';
 }

@@ -12,6 +12,7 @@ cd apps/mobile && flutter run --dart-define=FAKE_LOCATION=30.0444,31.2357
 ```
 
 - **الداتا التجريبية:** الـ `qrToken` لكل فرع هو نفس الـ id بتاعه: `demo-downtown` و`demo-zamalek` (كافيه البُن) و`demo-mint-maadi` (نعناع).
+- **حسابات الموظفين التجريبية** (Emulator بس، `npm run seed` بيعملها): `owner@bunn.demo.test` (صاحب كافيه البُن)، `downtown@bunn.demo.test` (مدير وسط البلد)، `admin@demo.test` (super_admin). الباسورد مكتوب في `functions/scripts/seed-emulator.mjs`.
 - **`FAKE_LOCATION`:** بيخلّي التطبيق يعتبر إنك واقف في المكان ده بدل الـ GPS. بيشتغل في الـ Debug أو على الـ Emulator بس. `30.0444,31.2357` هو فرع وسط البلد. أي مكان تاني هيطلّع "لازم تكون جوه الفرع".
 - **لو الـ Functions مطلّعة `Failed to load function definition ... fetch failed`:** ده timeout في أول تشغيل. شغّل تاني بعد ما تحط `FUNCTIONS_DISCOVERY_TIMEOUT=60` في الـ environment.
 

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'core/theme_mode.dart';
 import 'debug/design_debug_screen.dart';
@@ -14,6 +15,8 @@ import 'core/pending_branch_token.dart';
 import 'features/stamp/data/qr_link.dart';
 import 'features/stamp/ui/scanner_screen.dart';
 import 'features/stamp/ui/stamp_screen.dart';
+import 'features/wallet/ui/card_details_screen.dart';
+import 'features/wallet/ui/redeem_screen.dart';
 
 /// بيبلّغ الـ Router إن حالة الدخول اتغيرت عشان يعيد الـ redirect.
 class _AuthListenable extends ChangeNotifier {
@@ -63,6 +66,19 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/onboarding/profile', builder: (_, _) => const CompleteProfileScreen()),
       GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
       GoRoute(path: '/scan', builder: (_, _) => const ScannerScreen()),
+      GoRoute(
+        path: '/card/:cardId',
+        builder: (_, s) => CardDetailsScreen(cardId: s.pathParameters['cardId']!),
+        routes: [
+          GoRoute(
+            path: 'redeem',
+            pageBuilder: (_, s) => MaterialPage(
+              fullscreenDialog: true,
+              child: RedeemScreen(cardId: s.pathParameters['cardId']!),
+            ),
+          ),
+        ],
+      ),
       GoRoute(
         path: '/stamp/:token',
         // المفتاح بالكود: Scan لفرع تاني يبدأ الشاشة من الأول بدل ما يعيد استخدامها

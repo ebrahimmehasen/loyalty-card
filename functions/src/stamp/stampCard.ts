@@ -151,6 +151,7 @@ export async function stampCardLogic(db: Firestore, uid: string, input: StampInp
       brandId: branch.brandId,
       uid,
       branchId,
+      branchName: branch.name,
       type: "scan",
       points: 1,
       location: new GeoPoint(input.lat, input.lng),

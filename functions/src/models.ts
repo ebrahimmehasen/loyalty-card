@@ -88,6 +88,7 @@ export interface Card {
   stamps: number;
   totalStampsEver: number;
   rewardsRedeemed: number;
+  lastRedeemedAt?: Timestamp;
   lastStampAt?: Timestamp;
   /** YYYY-MM-DD بتوقيت القاهرة */
   lastScanDate?: string;
@@ -105,9 +106,13 @@ export interface StampEvent {
   brandId: string;
   uid: string;
   branchId: string;
+  /** اسم الفرع وقت الختم (لسجل الزيارات من غير قراية إضافية) */
+  branchName?: string;
   type: StampEventType;
   points: number;
   orderId?: string;
+  /** للصرف: مين من الموظفين صرف */
+  redeemedBy?: string;
   location?: GeoPoint;
   createdAt: Timestamp;
 }
@@ -167,4 +172,19 @@ export interface NotificationLog {
   branchId: string;
   template: "normal" | "nearReward" | "winback" | "campaign";
   sentAt: Timestamp;
+}
+
+/**
+ * redeemCodes/{code}: QR مؤقت لصرف المكافأة (صالح دقيقتين، مرة واحدة).
+ * Functions بس بتقرا وتكتب. الكود نفسه هو الـ id (عشوائي 128 bit).
+ */
+export interface RedeemCode {
+  cardId: string;
+  brandId: string;
+  uid: string;
+  createdAt: Timestamp;
+  expiresAt: Timestamp;
+  usedAt?: Timestamp;
+  usedBy?: string;
+  usedBranchId?: string;
 }

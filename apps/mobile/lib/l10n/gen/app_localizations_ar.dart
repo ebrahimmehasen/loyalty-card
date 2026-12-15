@@ -285,4 +285,96 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errGenericBody => 'جرّب تاني بعد شوية.';
+
+  @override
+  String rewardReadyOnCard(String reward) {
+    return '🎉 جاهزة: $reward';
+  }
+
+  @override
+  String get walletTitle => 'كروتي';
+
+  @override
+  String walletCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count كارت',
+      few: '$count كروت',
+      two: 'كارتين',
+      one: 'كارت واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get useReward => 'استخدم المكافأة';
+
+  @override
+  String get redeemTitle => 'ورّي الكود للكاشير';
+
+  @override
+  String redeemBody(String reward) {
+    return 'الكاشير هيعمله Scan عشان تاخد $reward';
+  }
+
+  @override
+  String redeemExpiresIn(String time) {
+    return 'الكود صالح لمدة $time';
+  }
+
+  @override
+  String get redeemExpired => 'الكود خلص وقته';
+
+  @override
+  String get redeemNewCode => 'اعمل كود جديد';
+
+  @override
+  String get redeemDoneTitle => 'بالهنا والشفا ☕';
+
+  @override
+  String redeemDoneBody(String reward) {
+    return 'اتصرفت $reward. الكارت بدأ من جديد';
+  }
+
+  @override
+  String get redeemNotEnough => 'لسه الأختام مش كفاية للمكافأة';
+
+  @override
+  String get historyTitle => 'سجل الزيارات';
+
+  @override
+  String get historyEmpty => 'لسه مفيش زيارات';
+
+  @override
+  String get visitScan => 'Scan في الفرع';
+
+  @override
+  String get visitOrder => 'طلب من التطبيق';
+
+  @override
+  String get visitManual => 'ختم من الكاشير';
+
+  @override
+  String get visitRedeem => 'صرف مكافأة';
+
+  @override
+  String get statStamps => 'كل الأختام';
+
+  @override
+  String get statRewards => 'مكافآت اتصرفت';
+
+  @override
+  String get statSince => 'عضو من';
+
+  @override
+  String get rewardReadyBanner => 'المكافأة جاهزة! 🎉';
+
+  @override
+  String rewardReadyBannerBody(String reward, String brand) {
+    return '$reward مستنيك في أي فرع من $brand';
+  }
+
+  @override
+  String get loadError => 'مقدرناش نحمّل البيانات';
 }

@@ -61,3 +61,35 @@ for (const b of branches) {
 await batch.commit();
 console.log("✓ seeded", Object.keys(brands).length, "brands,", branches.length, "branches");
 for (const b of branches) console.log(`  /s/${b.token}  → ${b.name} (${b.lat}, ${b.lng})`);
+
+// ---------------------------------------------------------------------------
+// حسابات موظفين تجريبية (Auth Emulator بس) — للوحة الفرع وتجربة صرف المكافأة
+// الباسورد ده للـ Emulator المحلي بس، مش لأي مشروع حقيقي.
+// ---------------------------------------------------------------------------
+process.env.FIREBASE_AUTH_EMULATOR_HOST ??= "127.0.0.1:9099";
+if (!process.env.FIREBASE_AUTH_EMULATOR_HOST.match(/^(127\.0\.0\.1|localhost)/)) {
+  throw new Error("Refusing to create accounts outside the local Auth emulator");
+}
+const { getAuth } = await import("firebase-admin/auth");
+const auth = getAuth();
+export const DEMO_STAFF_PASSWORD = "demo-pass-123";
+const staff = [
+  { uid: "demo-owner-bunn", email: "owner@bunn.demo.test", name: "صاحب كافيه البُن", claims: { role: "brand_owner", brandIds: ["demo-bunn"] } },
+  { uid: "demo-mgr-downtown", email: "downtown@bunn.demo.test", name: "مدير وسط البلد", claims: { role: "branch_manager", brandIds: ["demo-bunn"], branchIds: ["demo-downtown"] } },
+  { uid: "demo-admin", email: "admin@demo.test", name: "Super Admin", claims: { role: "super_admin" } },
+];
+try {
+  for (const s of staff) {
+    await auth.deleteUser(s.uid).catch(() => {});
+    await auth.createUser({ uid: s.uid, email: s.email, password: DEMO_STAFF_PASSWORD, displayName: s.name });
+    await auth.setCustomUserClaims(s.uid, s.claims);
+    await db.doc(`users/${s.uid}`).set({
+      name: s.name, email: s.email, role: s.claims.role, brandIds: s.claims.brandIds ?? [],
+      fcmTokens: [], notificationsOptIn: false, createdAt: Timestamp.now(),
+    });
+  }
+  console.log(`✓ staff accounts (password: ${DEMO_STAFF_PASSWORD})`);
+  for (const s of staff) console.log(`  ${s.email}  → ${s.claims.role}`);
+} catch (e) {
+  console.log("! Auth emulator not running: skipped staff accounts", e.code ?? e.message);
+}

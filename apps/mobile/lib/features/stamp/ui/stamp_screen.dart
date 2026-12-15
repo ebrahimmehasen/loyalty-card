@@ -11,6 +11,7 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../../theme/app_theme.dart';
 import '../../../theme/brand_theme.dart';
 import '../../../theme/tokens.g.dart';
+import '../../auth/data/profile_repository.dart';
 import '../../../ui/stamp_card_preview.dart';
 import '../data/location_service.dart';
 import '../data/stamp_repository.dart';
@@ -157,14 +158,15 @@ class _Loading extends StatelessWidget {
   }
 }
 
-class _Success extends StatelessWidget {
+class _Success extends ConsumerWidget {
   const _Success({required this.result, required this.landing, required this.confetti});
   final StampResult result;
   final AnimationController landing;
   final ConfettiController confetti;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profile = ref.watch(currentProfileProvider).value;
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final p = context.palette;
@@ -189,7 +191,8 @@ class _Success extends StatelessWidget {
             const SizedBox(height: LcSpacing.lg),
             StampCardPreview(
               brandName: result.brandName,
-              customerName: result.branchName,
+              customerName: profile?.name ?? '',
+              customerPhotoUrl: profile?.photoUrl,
               stamps: shown,
               required: required,
               rewardTitle: result.rewardTitle,

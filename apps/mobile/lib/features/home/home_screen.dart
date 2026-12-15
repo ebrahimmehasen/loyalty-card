@@ -9,8 +9,9 @@ import '../../theme/app_theme.dart';
 import '../../theme/tokens.g.dart';
 import '../auth/data/auth_repository.dart';
 import '../auth/data/profile_repository.dart';
+import '../wallet/ui/wallet_view.dart';
 
-/// الرئيسية (مؤقتة لحد المحفظة في برومبت 5).
+/// الرئيسية: المحفظة + زرار الـ Scan.
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
@@ -34,7 +35,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final p = context.palette;
     final profile = ref.watch(currentProfileProvider).value;
 
@@ -73,21 +73,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ],
       ),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(LcSpacing.xl),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CircleAvatar(radius: 40, backgroundColor: p.surfaceMuted, child: const Text('🪪', style: TextStyle(fontSize: 36))),
-              const SizedBox(height: LcSpacing.lg),
-              Text(l.homeEmptyTitle, style: text.titleLarge),
-              const SizedBox(height: LcSpacing.sm),
-              Text(l.homeEmptyBody, textAlign: TextAlign.center, style: text.bodyLarge?.copyWith(color: p.muted)),
-            ],
-          ),
-        ),
-      ),
+      body: const WalletView(),
     );
   }
 }

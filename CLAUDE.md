@@ -56,4 +56,6 @@
 - Firebase بيشتغل على الـ Emulator لحد ما المشروع الحقيقي يتعمل. التفاصيل: `docs/firebase-setup.md`.
 - `PendingBranchTokenStore` بيحفظ qrToken لو العميل فتح رابط QR قبل الـ Login. الرئيسية بتاخده وتفتح `/stamp/:token`.
 - مسار الـ Scan: `/s/:token` (App Link، بيتحوّل في الـ redirect) أو `/scan` (الكاميرا) ← `/stamp/:token` (`StampScreen`: لوكيشن ← `stampCard` ← أنيميشن أو شاشة خطأ).
+- المحفظة: `features/wallet` (Firestore streams: `walletProvider`، `walletEntryProvider`، `historyProvider`). الكارت `ui/stamp_card_preview.dart` جوه `BrandScope` + `Hero` (`WalletCard`). مسارات: `/card/:cardId` و`/card/:cardId/redeem`.
+- صرف المكافأة: `createRedeemCode` (العميل) و`redeemReward` (الكاشير، برومبت 8). التفاصيل في `docs/data-model.md`.
 - الـ Functions في `europe-west1` (`appFunctions()` في `core/firebase_init.dart`). أكواد أخطاء `stampCard` في `details.code` ومتربوطة بـ `StampFailureCode`.
