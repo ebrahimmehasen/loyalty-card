@@ -751,6 +751,318 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مقدرناش نحمّل البيانات'**
   String get loadError;
+
+  /// No description provided for @orderCta.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب أونلاين'**
+  String get orderCta;
+
+  /// No description provided for @orderFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب من {brand}'**
+  String orderFrom(String brand);
+
+  /// No description provided for @pickBranchTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار الفرع'**
+  String get pickBranchTitle;
+
+  /// No description provided for @pickBranchNearest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأقرب ليك الأول'**
+  String get pickBranchNearest;
+
+  /// No description provided for @pickBranchNoLocation.
+  ///
+  /// In ar, this message translates to:
+  /// **'شغّل اللوكيشن عشان نرتّب الفروع من الأقرب'**
+  String get pickBranchNoLocation;
+
+  /// No description provided for @branchOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتح'**
+  String get branchOpen;
+
+  /// No description provided for @branchClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقفول دلوقتي'**
+  String get branchClosed;
+
+  /// No description provided for @branchHoursToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'النهارده من {open} لـ {close}'**
+  String branchHoursToday(String open, String close);
+
+  /// No description provided for @distanceKm.
+  ///
+  /// In ar, this message translates to:
+  /// **'{km} كم'**
+  String distanceKm(String km);
+
+  /// No description provided for @distanceM.
+  ///
+  /// In ar, this message translates to:
+  /// **'{m} متر'**
+  String distanceM(int m);
+
+  /// No description provided for @noBranches.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش فروع متاحة دلوقتي'**
+  String get noBranches;
+
+  /// No description provided for @menuDoublePoints.
+  ///
+  /// In ar, this message translates to:
+  /// **'×2 نقط'**
+  String get menuDoublePoints;
+
+  /// No description provided for @menuDoublePointsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب من التطبيق واكسب نقطتين بدل نقطة'**
+  String get menuDoublePointsHint;
+
+  /// No description provided for @itemUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش متاح'**
+  String get itemUnavailable;
+
+  /// No description provided for @addToCart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف'**
+  String get addToCart;
+
+  /// No description provided for @menuEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنيو لسه مش جاهز'**
+  String get menuEmpty;
+
+  /// No description provided for @cartView.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض السلة'**
+  String get cartView;
+
+  /// No description provided for @cartItems.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{صنف واحد} =2{صنفين} few{{count} أصناف} other{{count} صنف}}'**
+  String cartItems(int count);
+
+  /// No description provided for @cartTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'السلة'**
+  String get cartTitle;
+
+  /// No description provided for @cartItemNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة على الصنف (اختياري)'**
+  String get cartItemNote;
+
+  /// No description provided for @cartNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات للفرع'**
+  String get cartNotes;
+
+  /// No description provided for @cartNotesHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثلاً: هاستلم بعد ربع ساعة'**
+  String get cartNotesHint;
+
+  /// No description provided for @cartTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي'**
+  String get cartTotal;
+
+  /// No description provided for @payOnPickup.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع عند الاستلام 💵'**
+  String get payOnPickup;
+
+  /// No description provided for @confirmOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكّد الطلب'**
+  String get confirmOrder;
+
+  /// No description provided for @cartEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'السلة فاضية'**
+  String get cartEmpty;
+
+  /// No description provided for @pointsOnOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'هتكسب {points} نقطة على كارتك لما تستلم'**
+  String pointsOnOrder(int points);
+
+  /// No description provided for @errBranchClosedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفرع مقفول دلوقتي 🌙'**
+  String get errBranchClosedTitle;
+
+  /// No description provided for @errBranchClosedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب في مواعيد الفرع، أو اختار فرع تاني'**
+  String get errBranchClosedBody;
+
+  /// No description provided for @errItemUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'{items} خلص دلوقتي، شيلناه من السلة'**
+  String errItemUnavailable(String items);
+
+  /// No description provided for @errTooManyOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندك طلبات لسه مفتوحة. استنى لما يخلصوا وبعدين اطلب تاني'**
+  String get errTooManyOpen;
+
+  /// No description provided for @orderTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبك'**
+  String get orderTitle;
+
+  /// No description provided for @orderNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب #{code}'**
+  String orderNumber(String code);
+
+  /// No description provided for @statusPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتبعت للفرع'**
+  String get statusPending;
+
+  /// No description provided for @statusPendingHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستنيين الفرع يقبل الطلب'**
+  String get statusPendingHint;
+
+  /// No description provided for @statusAccepted.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيتحضّر'**
+  String get statusAccepted;
+
+  /// No description provided for @statusAcceptedHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفرع بيجهّز طلبك دلوقتي'**
+  String get statusAcceptedHint;
+
+  /// No description provided for @statusReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاهز'**
+  String get statusReady;
+
+  /// No description provided for @statusReadyHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلمه من فرع {branch}'**
+  String statusReadyHint(String branch);
+
+  /// No description provided for @statusCompleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسلّم'**
+  String get statusCompleted;
+
+  /// No description provided for @statusCompletedHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالهنا والشفا 😋'**
+  String get statusCompletedHint;
+
+  /// No description provided for @statusCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب اتلغى'**
+  String get statusCancelled;
+
+  /// No description provided for @statusCancelledHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدر تطلب تاني في أي وقت'**
+  String get statusCancelledHint;
+
+  /// No description provided for @cancelOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'الغي الطلب'**
+  String get cancelOrder;
+
+  /// No description provided for @cancelConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'متأكد إنك عايز تلغي الطلب؟'**
+  String get cancelConfirm;
+
+  /// No description provided for @keepOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'لأ، كمّل'**
+  String get keepOrder;
+
+  /// No description provided for @pointsAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'+{points} نقطة اتضافت لكارت {brand} 🎉'**
+  String pointsAdded(int points, String brand);
+
+  /// No description provided for @viewCard.
+  ///
+  /// In ar, this message translates to:
+  /// **'شوف الكارت'**
+  String get viewCard;
+
+  /// No description provided for @activeOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبك من {branch}'**
+  String activeOrder(String branch);
+
+  /// No description provided for @orderItemsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأصناف'**
+  String get orderItemsTitle;
+
+  /// No description provided for @ok.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام'**
+  String get ok;
+
+  /// No description provided for @view.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض'**
+  String get view;
 }
 
 class _AppLocalizationsDelegate

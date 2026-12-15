@@ -37,7 +37,12 @@ cd apps/mobile && flutter run --dart-define=FAKE_LOCATION=30.0444,31.2357
 5. **iOS:** ارفع APNs Auth Key في Project Settings → Cloud Messaging، وضيف `REVERSED_CLIENT_ID` من `GoogleService-Info.plist` كـ URL Scheme في Xcode (للـ reCAPTCHA fallback).
 6. للتجربة من غير SMS حقيقي: Authentication → Phone → **Phone numbers for testing**.
 7. شغّل على المشروع الحقيقي: `flutter run --dart-define=USE_EMULATORS=false`
-8. ارفع القواعد والـ Functions: `npx firebase deploy --only firestore:rules,storage,functions`
+8. ارفع القواعد والـ Functions والـ Indexes: `npx firebase deploy --only firestore,storage,functions`
+9. **إشعارات الطلبات (FCM):**
+   - بتشتغل بالـ Installation ID (FID) مش بالـ token القديم: مفعّلة في `AndroidManifest.xml` (`firebase_messaging_installation_id_enabled`) و`Info.plist` (`FirebaseMessagingInstallationIdEnabled`).
+   - **iOS:** فعّل Push Notifications وBackground Modes → Remote notifications في Xcode (`aps-environment` في `Runner.entitlements` على `development`، والـ Release بياخد production من الـ signing)، وارفع APNs Auth Key (خطوة 5).
+   - **Android:** قناة `orders` بتتعمل في `MainActivity.kt`، وإذن `POST_NOTIFICATIONS` (Android 13+) بيتطلب بعد أول طلب.
+   - الـ Emulator مش بيبعت إشعارات حقيقية: الـ trigger بيشتغل والإرسال بيفشل بهدوء من غير ما يأثر على النقط.
 
 ## روابط الـ QR (App Links / Universal Links)
 الـ QR فيه `https://{الدومين}/s/{qrToken}`. لو التطبيق متسطّب الرابط بيفتحه على طول، ولو لأ بيفتح صفحة الويب اللي فيها زراير التحميل.

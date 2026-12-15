@@ -58,4 +58,6 @@
 - مسار الـ Scan: `/s/:token` (App Link، بيتحوّل في الـ redirect) أو `/scan` (الكاميرا) ← `/stamp/:token` (`StampScreen`: لوكيشن ← `stampCard` ← أنيميشن أو شاشة خطأ).
 - المحفظة: `features/wallet` (Firestore streams: `walletProvider`، `walletEntryProvider`، `historyProvider`). الكارت `ui/stamp_card_preview.dart` جوه `BrandScope` + `Hero` (`WalletCard`). مسارات: `/card/:cardId` و`/card/:cardId/redeem`.
 - صرف المكافأة: `createRedeemCode` (العميل) و`redeemReward` (الكاشير، برومبت 8). التفاصيل في `docs/data-model.md`.
+- الطلب: `features/order` (`cartProvider` سلة لفرع واحد، `menuProvider`، `orderProvider`، `openOrdersProvider`). مسارات: `/order` (اختيار الفرع، `?brand=`) ← `/order/:branchId` (المنيو) ← `/order/:branchId/cart` ← `/orders/:orderId` (التتبّع). `createOrder` بيحسب السعر، و`onOrderUpdated` بيضيف نقطتين لما الطلب يتسلّم. منطق مواعيد الفرع (`isOpenAt`) موجود في `functions/src/lib/time.ts` و`order_models.dart` بنفس الحالات ولازم يفضلوا متطابقين.
+- الإشعارات: `core/push_service.dart` (FCM بالـ FID، بيتحفظ في `users.fcmTokens`). الضغط على إشعار طلب بيفتح `/orders/:id`.
 - الـ Functions في `europe-west1` (`appFunctions()` في `core/firebase_init.dart`). أكواد أخطاء `stampCard` في `details.code` ومتربوطة بـ `StampFailureCode`.

@@ -4,11 +4,15 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/pending_branch_token.dart';
+import '../../core/push_service.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.g.dart';
 import '../auth/data/auth_repository.dart';
 import '../auth/data/profile_repository.dart';
+import '../order/data/order_models.dart';
+import '../order/data/order_repository.dart';
+import '../order/ui/order_tracking_screen.dart' show orderCode;
 import '../wallet/ui/wallet_view.dart';
 
 /// الرئيسية: المحفظة + زرار الـ Scan.
@@ -24,7 +28,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void initState() {
     super.initState();
     // لو العميل عمل Scan قبل الـ Login، كمّل تعليم الكارت على طول
-    WidgetsBinding.instance.addPostFrameCallback((_) => _resumePendingStamp());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _resumePendingStamp();
+      final push = ref.read(pushServiceProvider);
+      push.registerIfAllowed();
+      push.listen(GoRouter.of(context));
+    });
   }
 
   Future<void> _resumePendingStamp() async {
@@ -40,10 +49,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     return Scaffold(
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push('/scan'),
-        icon: const Icon(Icons.qr_code_scanner_rounded),
-        label: Text(l.scan),
+      floatingActionButton: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FloatingActionButton.extended(
+            heroTag: 'fab-scan',
+            onPressed: () => context.push('/scan'),
+            icon: const Icon(Icons.qr_code_scanner_rounded),
+            label: Text(l.scan),
+          ),
+          const SizedBox(width: LcSpacing.md),
+          FloatingActionButton.extended(
+            heroTag: 'fab-order',
+            backgroundColor: p.surface,
+            foregroundColor: p.text,
+            onPressed: () => context.push('/order'),
+            icon: const Icon(Icons.bolt_rounded),
+            label: Text(l.orderCta),
+          ),
+        ],
       ),
       appBar: AppBar(
         centerTitle: false,
@@ -64,7 +88,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             icon: const Icon(Icons.more_vert_rounded),
             onSelected: (v) {
               if (v == 'design') context.push('/debug/design');
-              if (v == 'signout') ref.read(authRepositoryProvider).signOut();
+              if (v == 'signout') {
+                ref.read(pushServiceProvider).unregister().whenComplete(() => ref.read(authRepositoryProvider).signOut());
+              }
             },
             itemBuilder: (_) => [
               if (kDebugMode) PopupMenuItem(value: 'design', child: Text(l.designSystem)),
@@ -73,7 +99,77 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ],
       ),
-      body: const WalletView(),
+      body: const Column(
+        children: [
+          _ActiveOrders(),
+          Expanded(child: WalletView()),
+        ],
+      ),
     );
   }
+}
+
+/// الطلبات المفتوحة فوق المحفظة: بتتحدّث Realtime والضغط بيفتح التتبّع
+class _ActiveOrders extends ConsumerWidget {
+  const _ActiveOrders();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final p = context.palette;
+    final text = Theme.of(context).textTheme;
+    final orders = ref.watch(openOrdersProvider).value ?? const [];
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 250),
+      child: Column(
+        children: [
+          for (final o in orders)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(LcSpacing.lg, LcSpacing.sm, LcSpacing.lg, 0),
+              child: Material(
+                color: o.status == OrderStatus.ready ? p.success.withValues(alpha: 0.14) : p.surfaceMuted,
+                borderRadius: BorderRadius.circular(LcRadius.lg),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(LcRadius.lg),
+                  onTap: () => context.push('/orders/${o.id}'),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: LcSpacing.lg, vertical: LcSpacing.md),
+                    child: Row(
+                      children: [
+                        Icon(
+                          o.status == OrderStatus.ready ? Icons.notifications_active_rounded : Icons.receipt_long_rounded,
+                          color: o.status == OrderStatus.ready ? p.success : p.muted,
+                        ),
+                        const SizedBox(width: LcSpacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(l.activeOrder(o.branchName), style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                              Text(
+                                '${_statusText(l, o.status)} · #${orderCode(o.id)}',
+                                style: text.bodySmall?.copyWith(color: p.muted),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(Icons.chevron_left_rounded, color: p.muted),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  static String _statusText(AppLocalizations l, OrderStatus s) => switch (s) {
+        OrderStatus.pending => l.statusPending,
+        OrderStatus.accepted => l.statusAccepted,
+        OrderStatus.ready => l.statusReady,
+        OrderStatus.completed => l.statusCompleted,
+        OrderStatus.cancelled => l.statusCancelled,
+      };
 }

@@ -379,4 +379,192 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loadError => 'Couldn\'t load data';
+
+  @override
+  String get orderCta => 'Order online';
+
+  @override
+  String orderFrom(String brand) {
+    return 'Order from $brand';
+  }
+
+  @override
+  String get pickBranchTitle => 'Choose a branch';
+
+  @override
+  String get pickBranchNearest => 'Nearest first';
+
+  @override
+  String get pickBranchNoLocation =>
+      'Turn on location to sort branches by distance';
+
+  @override
+  String get branchOpen => 'Open';
+
+  @override
+  String get branchClosed => 'Closed now';
+
+  @override
+  String branchHoursToday(String open, String close) {
+    return 'Today $open–$close';
+  }
+
+  @override
+  String distanceKm(String km) {
+    return '$km km';
+  }
+
+  @override
+  String distanceM(int m) {
+    return '$m m';
+  }
+
+  @override
+  String get noBranches => 'No branches available right now';
+
+  @override
+  String get menuDoublePoints => '2× points';
+
+  @override
+  String get menuDoublePointsHint =>
+      'Order in the app and earn 2 points instead of 1';
+
+  @override
+  String get itemUnavailable => 'Unavailable';
+
+  @override
+  String get addToCart => 'Add';
+
+  @override
+  String get menuEmpty => 'The menu isn\'t ready yet';
+
+  @override
+  String get cartView => 'View cart';
+
+  @override
+  String cartItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cartTitle => 'Cart';
+
+  @override
+  String get cartItemNote => 'Note for this item (optional)';
+
+  @override
+  String get cartNotes => 'Notes for the branch';
+
+  @override
+  String get cartNotesHint => 'e.g. I\'ll pick it up in 15 minutes';
+
+  @override
+  String get cartTotal => 'Total';
+
+  @override
+  String get payOnPickup => 'Pay on pickup 💵';
+
+  @override
+  String get confirmOrder => 'Place order';
+
+  @override
+  String get cartEmpty => 'Your cart is empty';
+
+  @override
+  String pointsOnOrder(int points) {
+    return 'You\'ll earn $points points when you pick it up';
+  }
+
+  @override
+  String get errBranchClosedTitle => 'The branch is closed now 🌙';
+
+  @override
+  String get errBranchClosedBody =>
+      'Order during opening hours, or pick another branch';
+
+  @override
+  String errItemUnavailable(String items) {
+    return '$items sold out, we removed it from your cart';
+  }
+
+  @override
+  String get errTooManyOpen =>
+      'You still have open orders. Wait for them to finish first';
+
+  @override
+  String get orderTitle => 'Your order';
+
+  @override
+  String orderNumber(String code) {
+    return 'Order #$code';
+  }
+
+  @override
+  String get statusPending => 'Sent to branch';
+
+  @override
+  String get statusPendingHint => 'Waiting for the branch to accept';
+
+  @override
+  String get statusAccepted => 'Preparing';
+
+  @override
+  String get statusAcceptedHint => 'The branch is preparing your order';
+
+  @override
+  String get statusReady => 'Ready';
+
+  @override
+  String statusReadyHint(String branch) {
+    return 'Pick it up at $branch';
+  }
+
+  @override
+  String get statusCompleted => 'Picked up';
+
+  @override
+  String get statusCompletedHint => 'Enjoy 😋';
+
+  @override
+  String get statusCancelled => 'Order cancelled';
+
+  @override
+  String get statusCancelledHint => 'You can order again any time';
+
+  @override
+  String get cancelOrder => 'Cancel order';
+
+  @override
+  String get cancelConfirm => 'Are you sure you want to cancel?';
+
+  @override
+  String get keepOrder => 'No, keep it';
+
+  @override
+  String pointsAdded(int points, String brand) {
+    return '+$points points added to your $brand card 🎉';
+  }
+
+  @override
+  String get viewCard => 'View card';
+
+  @override
+  String activeOrder(String branch) {
+    return 'Your order from $branch';
+  }
+
+  @override
+  String get orderItemsTitle => 'Items';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get view => 'View';
 }

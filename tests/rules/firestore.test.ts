@@ -2,6 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, test } from "vitest";
 import { assertFails, assertSucceeds, type RulesTestEnvironment } from "@firebase/rules-unit-testing";
 import {
   addDoc,
+  arrayUnion,
   collection,
   deleteDoc,
   doc,
@@ -112,6 +113,14 @@ describe("branchPrivate", () => {
 // ===================== users =====================
 describe("users", () => {
   matrix("read cust1", ["customer", "admin"], (w) => getDoc(doc(fs(w), "users/cust1")));
+
+  test("customer saves push tokens, but not an unbounded list", async () => {
+    await assertSucceeds(updateDoc(doc(fs("customer"), "users/cust1"), { fcmTokens: arrayUnion("device-token-1") }));
+    await assertFails(
+      updateDoc(doc(fs("customer"), "users/cust1"), { fcmTokens: Array.from({ length: 11 }, (_, i) => `t${i}`) })
+    );
+    await assertFails(updateDoc(doc(fs("customer"), "users/cust1"), { fcmTokens: "not-a-list" }));
+  });
 
   test("customer creates own profile", async () => {
     await env.withSecurityRulesDisabled(async (ctx) => deleteDoc(doc(db(ctx), "users/cust1")));
@@ -253,6 +262,26 @@ describe("menus", () => {
 describe("orders", () => {
   matrix("read oA1", ["customer", "managerA1", "ownerA", "admin"], (w) => getDoc(doc(fs(w), "orders/oA1")));
   matrix("read oA2 (other branch)", ["customer", "ownerA", "admin"], (w) => getDoc(doc(fs(w), "orders/oA2")));
+
+  test("customer lists own orders the way the app does", async () => {
+    await assertSucceeds(
+      getDocs(query(collection(fs("customer"), "orders"), where("uid", "==", "cust1"), where("status", "in", ["pending", "accepted", "ready"]), orderBy("createdAt", "desc"), limit(5)))
+    );
+    await assertSucceeds(getDocs(query(collection(fs("customer"), "orders"), where("uid", "==", "cust1"), orderBy("createdAt", "desc"), limit(20))));
+    await assertFails(getDocs(query(collection(fs("customer"), "orders"), where("branchId", "==", "branchA1"))));
+  });
+
+  test("customer cancels own pending order only", async () => {
+    await assertSucceeds(updateDoc(doc(fs("customer"), "orders/oA1"), { status: "cancelled", updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(fs("otherCustomer"), "orders/oA2"), { status: "cancelled", updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(fs("customer"), "orders/oA1done"), { status: "cancelled", updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(fs("customer"), "orders/oA2"), { status: "accepted", updatedAt: serverTimestamp() }));
+  });
+
+  test("statusHistory and pointsAwarded are Function-only", async () => {
+    await assertFails(updateDoc(doc(fs("managerA1"), "orders/oA1"), { status: "accepted", pointsAwarded: true }));
+    await assertFails(updateDoc(doc(fs("customer"), "orders/oA1"), { status: "cancelled", statusHistory: [{ status: "cancelled", by: "cust1" }] }));
+  });
 
   matrix("create order directly (createOrder function only)", [], (w) =>
     setDoc(doc(fs(w), "orders/new"), order("brandA", "branchA1", "cust1"))

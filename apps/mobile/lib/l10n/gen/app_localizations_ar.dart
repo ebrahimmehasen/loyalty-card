@@ -377,4 +377,192 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get loadError => 'مقدرناش نحمّل البيانات';
+
+  @override
+  String get orderCta => 'اطلب أونلاين';
+
+  @override
+  String orderFrom(String brand) {
+    return 'اطلب من $brand';
+  }
+
+  @override
+  String get pickBranchTitle => 'اختار الفرع';
+
+  @override
+  String get pickBranchNearest => 'الأقرب ليك الأول';
+
+  @override
+  String get pickBranchNoLocation =>
+      'شغّل اللوكيشن عشان نرتّب الفروع من الأقرب';
+
+  @override
+  String get branchOpen => 'فاتح';
+
+  @override
+  String get branchClosed => 'مقفول دلوقتي';
+
+  @override
+  String branchHoursToday(String open, String close) {
+    return 'النهارده من $open لـ $close';
+  }
+
+  @override
+  String distanceKm(String km) {
+    return '$km كم';
+  }
+
+  @override
+  String distanceM(int m) {
+    return '$m متر';
+  }
+
+  @override
+  String get noBranches => 'مفيش فروع متاحة دلوقتي';
+
+  @override
+  String get menuDoublePoints => '×2 نقط';
+
+  @override
+  String get menuDoublePointsHint => 'اطلب من التطبيق واكسب نقطتين بدل نقطة';
+
+  @override
+  String get itemUnavailable => 'مش متاح';
+
+  @override
+  String get addToCart => 'ضيف';
+
+  @override
+  String get menuEmpty => 'المنيو لسه مش جاهز';
+
+  @override
+  String get cartView => 'عرض السلة';
+
+  @override
+  String cartItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صنف',
+      few: '$count أصناف',
+      two: 'صنفين',
+      one: 'صنف واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cartTitle => 'السلة';
+
+  @override
+  String get cartItemNote => 'ملاحظة على الصنف (اختياري)';
+
+  @override
+  String get cartNotes => 'ملاحظات للفرع';
+
+  @override
+  String get cartNotesHint => 'مثلاً: هاستلم بعد ربع ساعة';
+
+  @override
+  String get cartTotal => 'الإجمالي';
+
+  @override
+  String get payOnPickup => 'الدفع عند الاستلام 💵';
+
+  @override
+  String get confirmOrder => 'أكّد الطلب';
+
+  @override
+  String get cartEmpty => 'السلة فاضية';
+
+  @override
+  String pointsOnOrder(int points) {
+    return 'هتكسب $points نقطة على كارتك لما تستلم';
+  }
+
+  @override
+  String get errBranchClosedTitle => 'الفرع مقفول دلوقتي 🌙';
+
+  @override
+  String get errBranchClosedBody => 'اطلب في مواعيد الفرع، أو اختار فرع تاني';
+
+  @override
+  String errItemUnavailable(String items) {
+    return '$items خلص دلوقتي، شيلناه من السلة';
+  }
+
+  @override
+  String get errTooManyOpen =>
+      'عندك طلبات لسه مفتوحة. استنى لما يخلصوا وبعدين اطلب تاني';
+
+  @override
+  String get orderTitle => 'طلبك';
+
+  @override
+  String orderNumber(String code) {
+    return 'طلب #$code';
+  }
+
+  @override
+  String get statusPending => 'اتبعت للفرع';
+
+  @override
+  String get statusPendingHint => 'مستنيين الفرع يقبل الطلب';
+
+  @override
+  String get statusAccepted => 'بيتحضّر';
+
+  @override
+  String get statusAcceptedHint => 'الفرع بيجهّز طلبك دلوقتي';
+
+  @override
+  String get statusReady => 'جاهز';
+
+  @override
+  String statusReadyHint(String branch) {
+    return 'استلمه من فرع $branch';
+  }
+
+  @override
+  String get statusCompleted => 'اتسلّم';
+
+  @override
+  String get statusCompletedHint => 'بالهنا والشفا 😋';
+
+  @override
+  String get statusCancelled => 'الطلب اتلغى';
+
+  @override
+  String get statusCancelledHint => 'تقدر تطلب تاني في أي وقت';
+
+  @override
+  String get cancelOrder => 'الغي الطلب';
+
+  @override
+  String get cancelConfirm => 'متأكد إنك عايز تلغي الطلب؟';
+
+  @override
+  String get keepOrder => 'لأ، كمّل';
+
+  @override
+  String pointsAdded(int points, String brand) {
+    return '+$points نقطة اتضافت لكارت $brand 🎉';
+  }
+
+  @override
+  String get viewCard => 'شوف الكارت';
+
+  @override
+  String activeOrder(String branch) {
+    return 'طلبك من $branch';
+  }
+
+  @override
+  String get orderItemsTitle => 'الأصناف';
+
+  @override
+  String get ok => 'تمام';
+
+  @override
+  String get view => 'عرض';
 }

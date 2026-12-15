@@ -69,7 +69,7 @@
 | photoUrl | string? | |
 | role | string | للعرض بس، الصلاحية الحقيقية من الـ Claims |
 | brandIds | string[] | للموظفين |
-| fcmTokens | string[] | |
+| fcmTokens | string[] | **أجهزة الإشعارات**: Firebase Installation IDs (FID) مش tokens (FCM الجديد). أقصى 10 (القواعد بتمنع أكتر) |
 | notificationsOptIn | bool | Checkbox برومبت 3 |
 | createdAt, updatedAt | timestamp | |
 
@@ -135,16 +135,30 @@
 | Field | Type |
 |---|---|
 | brandId, branchId, uid | string |
-| customerName, customerPhone | string |
-| items | `{ itemId, name, price, qty, note? }[]` |
-| total | number |
+| brandName, branchName | string — **إضافة**: لشاشة التتبع واللوحة من غير قراية إضافية |
+| customerName, customerPhone, customerPhotoUrl? | string |
+| items | `{ itemId, name, price, qty, note? }[]` — الاسم والسعر من المنيو على السيرفر وقت الطلب |
+| total | number — بيتحسب في `createOrder` (بالقرش عشان مفيش أخطاء كسور) |
 | status | `pending` → `accepted` → `ready` → `completed`، أو `cancelled` من أي حالة قبل completed |
-| notes | string? |
+| notes | string? (≤ 300) |
 | pointsAwarded | bool — **إضافة**: الـ Trigger يعلّمه عشان النقط ماتتضافش مرتين |
-| statusHistory | `{ status, at, by }[]` |
+| statusHistory | `{ status, at, by }[]` — بيكتبه الـ Trigger بس (`by` = مين غيّر الحالة) |
 | createdAt, updatedAt | timestamp |
 
-قراءة: صاحب الطلب، مدير الفرع، صاحب البراند، super_admin. إنشاء: Function بس. تعديل: الموظفين يغيّروا `status` لقدّام بس (+ `updatedAt`)، والعميل يلغي طلبه وهو `pending` بس.
+قراءة: صاحب الطلب، مدير الفرع، صاحب البراند، super_admin. إنشاء: Function بس. تعديل: الموظفين يغيّروا `status` لقدّام بس (+ `updatedAt`)، والعميل يلغي طلبه وهو `pending` بس. `statusHistory` و`pointsAwarded` محدش يكتبهم غير الـ Functions.
+
+#### دورة الطلب
+1. **`createOrder`** (callable، العميل): `{ branchId, items: [{ itemId, qty (1–20), note? }] (≤ 30 سطر), notes? }` ← `{ orderId, total }`.
+   - الأسعار والأسماء من `menus/{branchId}/items` على السيرفر. أي سعر أو total جاي من التطبيق بيتجاهل.
+   - أخطاء (`details.code`): `PROFILE_REQUIRED`، `INVALID_INPUT`، `BRANCH_INACTIVE` (الفرع مقفول أو الاشتراك خلص)، `BRANCH_CLOSED` (برّه مواعيد الفرع بتوقيت القاهرة)، `ITEM_UNAVAILABLE` (+ `itemIds`, `names`: صنف مش متاح أو قسمه مش متاح أو مش موجود)، `TOO_MANY_OPEN_ORDERS` (أقصى 3 طلبات مفتوحة للعميل).
+   - المواعيد: يوم مش موجود أو `null` = مقفول، وفرع من غير مواعيد خالص = فاتح، و`close` قبل `open` = بيعدّي نص الليل (07:00 → 02:00).
+2. **`onOrderUpdated`** (Firestore trigger) مع كل تغيير في `status`:
+   - يضيف سطر في `statusHistory`.
+   - **`completed`**: في Transaction، لو `pointsAwarded` لسه false: **+2** على الكارت (ولو مفيش كارت بيتعمل)، و`stampEvent` نوعه `order` بـ `points: 2` و`orderId`، و`pointsAwarded = true`. **مش** بيلمس `lastScanDate`، يعني الطلب مش بيتحسب في "ختم واحد في اليوم" بتاع الـ Scan.
+   - **`cancelled`**: مفيش نقط.
+   - إشعار FCM للعميل مع كل حالة (اتقبل، جاهز، اتسلّم، اتلغى). لو العميل هو اللي لغى مفيش إشعار. لو الإشعار فشل النقط مش بتتأثر، والأجهزة اللي مبقتش شغالة بتتمسح من `fcmTokens`.
+
+إشعارات الطلبات معاملات (transactional): بتوصل لأي حد طلب، وإذن الإشعارات بيتطلب بعد أول طلب. `notificationsOptIn` للعروض وإشعارات القرب بس.
 
 ### `campaigns/{id}`
 `scope (global|brand), brandId?, title, body, image?, link?, segment {type: all|inactive|nearReward, days?}, scheduledAt?, sentAt?, stats {sent, opened}, createdBy, createdAt`

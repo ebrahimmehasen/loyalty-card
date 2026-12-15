@@ -211,5 +211,140 @@
       }
     }
   },
-  "loadError": "مقدرناش نحمّل البيانات"
+  "loadError": "مقدرناش نحمّل البيانات",
+  "orderCta": "اطلب أونلاين",
+  "orderFrom": "اطلب من {brand}",
+  "@orderFrom": {
+    "placeholders": {
+      "brand": {
+        "type": "String"
+      }
+    }
+  },
+  "pickBranchTitle": "اختار الفرع",
+  "pickBranchNearest": "الأقرب ليك الأول",
+  "pickBranchNoLocation": "شغّل اللوكيشن عشان نرتّب الفروع من الأقرب",
+  "branchOpen": "فاتح",
+  "branchClosed": "مقفول دلوقتي",
+  "branchHoursToday": "النهارده من {open} لـ {close}",
+  "@branchHoursToday": {
+    "placeholders": {
+      "open": {
+        "type": "String"
+      },
+      "close": {
+        "type": "String"
+      }
+    }
+  },
+  "distanceKm": "{km} كم",
+  "@distanceKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "distanceM": "{m} متر",
+  "@distanceM": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "noBranches": "مفيش فروع متاحة دلوقتي",
+  "menuDoublePoints": "×2 نقط",
+  "menuDoublePointsHint": "اطلب من التطبيق واكسب نقطتين بدل نقطة",
+  "itemUnavailable": "مش متاح",
+  "addToCart": "ضيف",
+  "menuEmpty": "المنيو لسه مش جاهز",
+  "cartView": "عرض السلة",
+  "cartItems": "{count, plural, =1{صنف واحد} =2{صنفين} few{{count} أصناف} other{{count} صنف}}",
+  "@cartItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cartTitle": "السلة",
+  "cartItemNote": "ملاحظة على الصنف (اختياري)",
+  "cartNotes": "ملاحظات للفرع",
+  "cartNotesHint": "مثلاً: هاستلم بعد ربع ساعة",
+  "cartTotal": "الإجمالي",
+  "payOnPickup": "الدفع عند الاستلام 💵",
+  "confirmOrder": "أكّد الطلب",
+  "cartEmpty": "السلة فاضية",
+  "pointsOnOrder": "هتكسب {points} نقطة على كارتك لما تستلم",
+  "@pointsOnOrder": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "errBranchClosedTitle": "الفرع مقفول دلوقتي 🌙",
+  "errBranchClosedBody": "اطلب في مواعيد الفرع، أو اختار فرع تاني",
+  "errItemUnavailable": "{items} خلص دلوقتي، شيلناه من السلة",
+  "@errItemUnavailable": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "errTooManyOpen": "عندك طلبات لسه مفتوحة. استنى لما يخلصوا وبعدين اطلب تاني",
+  "orderTitle": "طلبك",
+  "orderNumber": "طلب #{code}",
+  "@orderNumber": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "statusPending": "اتبعت للفرع",
+  "statusPendingHint": "مستنيين الفرع يقبل الطلب",
+  "statusAccepted": "بيتحضّر",
+  "statusAcceptedHint": "الفرع بيجهّز طلبك دلوقتي",
+  "statusReady": "جاهز",
+  "statusReadyHint": "استلمه من فرع {branch}",
+  "@statusReadyHint": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "statusCompleted": "اتسلّم",
+  "statusCompletedHint": "بالهنا والشفا 😋",
+  "statusCancelled": "الطلب اتلغى",
+  "statusCancelledHint": "تقدر تطلب تاني في أي وقت",
+  "cancelOrder": "الغي الطلب",
+  "cancelConfirm": "متأكد إنك عايز تلغي الطلب؟",
+  "keepOrder": "لأ، كمّل",
+  "pointsAdded": "+{points} نقطة اتضافت لكارت {brand} 🎉",
+  "@pointsAdded": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      },
+      "brand": {
+        "type": "String"
+      }
+    }
+  },
+  "viewCard": "شوف الكارت",
+  "activeOrder": "طلبك من {branch}",
+  "@activeOrder": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "orderItemsTitle": "الأصناف",
+  "ok": "تمام",
+  "view": "عرض"
 }

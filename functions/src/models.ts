@@ -137,6 +137,10 @@ export type OrderStatus = "pending" | "accepted" | "ready" | "completed" | "canc
 
 export interface Order {
   brandId: string;
+  /** إضافة: عشان شاشة التتبع واللوحة من غير قراية إضافية */
+  brandName?: string;
+  branchName?: string;
+  customerPhotoUrl?: string;
   branchId: string;
   uid: string;
   customerName: string;

@@ -102,13 +102,19 @@ service cloud.firestore {
 
       allow update: if isSuper() || (isSelf()
         && onlyChanges(['name', 'photoUrl', 'fcmTokens', 'notificationsOptIn', 'updatedAt'])
-        && validName());
+        && validName()
+        && validTokens());
 
       allow delete: if isSuper();
 
       function validName() {
         let n = request.resource.data.name;
         return n is string && n.size() >= 1 && n.size() <= 60;
+      }
+      // توكنز الإشعارات: لستة صغيرة (جهاز أو كام جهاز) عشان المستند مايكبرش
+      function validTokens() {
+        let t = request.resource.data.get('fcmTokens', []);
+        return t is list && t.size() <= 10;
       }
     }
 

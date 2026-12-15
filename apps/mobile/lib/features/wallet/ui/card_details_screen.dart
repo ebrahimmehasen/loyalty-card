@@ -129,6 +129,13 @@ class _DetailsState extends ConsumerState<_Details> with SingleTickerProviderSta
                       const SizedBox(height: LcSpacing.lg),
                     ],
                     _Stats(entry: e),
+                    const SizedBox(height: LcSpacing.md),
+                    OutlinedButton.icon(
+                      onPressed: () => context.push('/order?brand=${e.brand.id}'),
+                      style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                      icon: const Icon(Icons.bolt_rounded),
+                      label: Text('${l.orderFrom(e.brand.name)} · ${l.menuDoublePoints}'),
+                    ),
                     const SizedBox(height: LcSpacing.xl),
                     Text(l.historyTitle, style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                     const SizedBox(height: LcSpacing.sm),

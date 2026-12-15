@@ -15,6 +15,10 @@ import 'core/pending_branch_token.dart';
 import 'features/stamp/data/qr_link.dart';
 import 'features/stamp/ui/scanner_screen.dart';
 import 'features/stamp/ui/stamp_screen.dart';
+import 'features/order/ui/branch_picker_screen.dart';
+import 'features/order/ui/cart_screen.dart';
+import 'features/order/ui/menu_screen.dart';
+import 'features/order/ui/order_tracking_screen.dart';
 import 'features/wallet/ui/card_details_screen.dart';
 import 'features/wallet/ui/redeem_screen.dart';
 
@@ -79,6 +83,20 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
+      GoRoute(
+        path: '/order',
+        builder: (_, s) => BranchPickerScreen(brandId: s.uri.queryParameters['brand']),
+        routes: [
+          GoRoute(
+            path: ':branchId',
+            builder: (_, s) => MenuScreen(branchId: s.pathParameters['branchId']!),
+            routes: [
+              GoRoute(path: 'cart', builder: (_, s) => CartScreen(branchId: s.pathParameters['branchId']!)),
+            ],
+          ),
+        ],
+      ),
+      GoRoute(path: '/orders/:orderId', builder: (_, s) => OrderTrackingScreen(orderId: s.pathParameters['orderId']!)),
       GoRoute(
         path: '/stamp/:token',
         // المفتاح بالكود: Scan لفرع تاني يبدأ الشاشة من الأول بدل ما يعيد استخدامها

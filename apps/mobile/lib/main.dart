@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/firebase_init.dart';
+import 'core/push_service.dart';
 import 'core/theme_mode.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'router.dart';
@@ -21,6 +22,7 @@ class LoyaltyApp extends ConsumerWidget {
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appName,
       debugShowCheckedModeBanner: false,
+      scaffoldMessengerKey: rootMessengerKey,
       // عربي أولاً (RTL)، والإنجليزي لغة تانية
       locale: const Locale('ar'),
       supportedLocales: AppLocalizations.supportedLocales,

@@ -78,7 +78,8 @@ class BrandTheme extends ThemeExtension<BrandTheme> {
       cardColor: bgIsColor ? ColorUtils.fromHex(bg) : primary,
       cardImageUrl: bgIsColor ? null : bg,
       stampIcon: StampIconX.parse(m['stampIcon'] as String?),
-      logoUrl: logoUrl,
+      // "" في الداتا = مفيش لوجو
+      logoUrl: logoUrl == null || logoUrl.isEmpty ? null : logoUrl,
     );
   }
 
