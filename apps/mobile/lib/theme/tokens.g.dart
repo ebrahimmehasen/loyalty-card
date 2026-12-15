@@ -1,7 +1,7 @@
 // AUTO-GENERATED from packages/design-tokens/tokens.json — لا تعدّل يدوياً. شغّل npm run tokens
 // ignore_for_file: constant_identifier_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 abstract final class LcColorsLight {
   static const primary = Color(0xFF6B4226);

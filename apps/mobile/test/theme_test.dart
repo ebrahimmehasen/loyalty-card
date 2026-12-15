@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loyalty_card/theme/brand_theme.dart';
 import 'package:loyalty_card/theme/color_utils.dart';

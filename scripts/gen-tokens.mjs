@@ -46,7 +46,7 @@ const dartKey = (k) => (/^\d/.test(k) ? `x${k}` : k);
 const dart = `// ${header}
 // ignore_for_file: constant_identifier_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 abstract final class LcColorsLight {
 ${dartColors("light")}

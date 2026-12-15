@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// أدوات الألوان والتباين (WCAG 2.1).
 /// نفس المنطق موجود في الويب: apps/web/src/lib/color.ts

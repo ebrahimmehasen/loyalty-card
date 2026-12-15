@@ -1,37 +1,34 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
-import 'debug/design_debug_screen.dart';
+import 'core/firebase_init.dart';
+import 'core/theme_mode.dart';
+import 'l10n/gen/app_localizations.dart';
+import 'router.dart';
 import 'theme/app_theme.dart';
 
-void main() {
-  runApp(const LoyaltyApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await initFirebase();
+  runApp(const ProviderScope(child: LoyaltyApp()));
 }
 
-class LoyaltyApp extends StatefulWidget {
+class LoyaltyApp extends ConsumerWidget {
   const LoyaltyApp({super.key});
 
   @override
-  State<LoyaltyApp> createState() => _LoyaltyAppState();
-}
-
-class _LoyaltyAppState extends State<LoyaltyApp> {
-  ThemeMode _mode = ThemeMode.system;
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'كارت الولاء',
+  Widget build(BuildContext context, WidgetRef ref) {
+    return MaterialApp.router(
+      onGenerateTitle: (context) => AppLocalizations.of(context).appName,
       debugShowCheckedModeBanner: false,
       // عربي أولاً (RTL)، والإنجليزي لغة تانية
       locale: const Locale('ar'),
-      supportedLocales: const [Locale('ar'), Locale('en')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
       theme: AppTheme.build(Brightness.light),
       darkTheme: AppTheme.build(Brightness.dark),
-      themeMode: _mode,
-      // مؤقتاً: شاشة نظام التصميم لحد ما نوافق عليها
-      home: DesignDebugScreen(themeMode: _mode, onThemeModeChanged: (m) => setState(() => _mode = m)),
+      themeMode: ref.watch(themeModeProvider),
+      routerConfig: ref.watch(routerProvider),
     );
   }
 }

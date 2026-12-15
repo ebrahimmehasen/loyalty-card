@@ -48,3 +48,10 @@
 - Custom Claims: `role`, `brandIds`, `branchIds` (الأخيرة لمدير الفرع).
 - `qrToken` والاشتراك في `branchPrivate/{branchId}` مش في `branches` (العملاء بيقروا `branches`).
 - أي تعديل في `firestore.rules` أو `storage.rules` لازم يتجرّب: `npm run test:rules` (محتاج Java 21+).
+
+## Flutter (apps/mobile)
+- **UI library:** `package:material_ui/material_ui.dart` مش `package:flutter/material.dart` (Material اتفصل عن Flutter، والمكتبات بقت بتستخدم `material_ui`). أي import جديد يبقى من `material_ui`.
+- State: Riverpod 3. Routing: go_router في `lib/router.dart` (الـ redirect حسب `authStatusProvider`).
+- النصوص في `lib/l10n/app_ar.arb` (الأساس) و`app_en.arb`. بعد التعديل: `flutter gen-l10n`.
+- Firebase بيشتغل على الـ Emulator لحد ما المشروع الحقيقي يتعمل. التفاصيل: `docs/firebase-setup.md`.
+- `PendingBranchTokenStore` بيحفظ qrToken لو العميل عمل Scan قبل الـ Login. الرئيسية بتاخده وتفتح `/stamp/:token` (الشاشة دي هتتبني في برومبت 4).
