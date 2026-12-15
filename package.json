@@ -7,7 +7,9 @@
     "web:build": "npm --prefix apps/web run build",
     "functions:build": "npm --prefix functions run build",
     "mobile:run": "cd apps/mobile && flutter run",
-    "test:rules": "firebase emulators:exec --only firestore,storage --project demo-loyalty \"vitest run --config tests/rules/vitest.config.ts\""
+    "test:rules": "firebase emulators:exec --only firestore,storage --project demo-loyalty \"vitest run --config tests/rules/vitest.config.ts\"",
+    "emulators": "npm --prefix functions run build && firebase emulators:start --only auth,firestore,storage,functions --project demo-loyalty",
+    "seed": "npm --prefix functions run seed"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^5.0.2",

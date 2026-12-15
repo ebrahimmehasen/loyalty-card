@@ -4,6 +4,9 @@ import { useState, type ReactNode } from "react";
 import { BrandThemeProvider } from "@/components/theme/brand-theme-provider";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { StampCardPreview } from "@/components/stamp-card-preview";
+import { QrPosterButton } from "@/components/qr-poster-button";
+import { QrPosterPreview } from "@/components/qr-poster-preview";
+import { scanUrl } from "@/lib/config";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
@@ -156,6 +159,18 @@ export function DesignShowcase() {
               <p className="text-xs text-muted">معاينة حيّة — الشكل النهائي هيتبني في برومبت 5</p>
             </div>
           </div>
+        </Section>
+
+        {/* بوستر الـ QR */}
+        <Section title="بوستر الـ QR" description="PDF مقاس A5 جاهز للطباعة بلوجو البراند وألوانه. هيبقى في لوحة الفرع (برومبت 8).">
+          <Card className="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
+            <QrPosterPreview brandName="كافيه البُن" branchName="وسط البلد" theme={theme} url={scanUrl("demo-downtown")} />
+            <div className="space-y-3 text-center sm:text-start">
+              <p className="text-sm text-muted">الرابط جوه الكود:</p>
+              <p className="font-mono text-sm" dir="ltr">{scanUrl("demo-downtown")}</p>
+              <QrPosterButton qrToken="demo-downtown" brandName="كافيه البُن" branchName="وسط البلد" theme={theme} />
+            </div>
+          </Card>
         </Section>
 
         {/* الألوان */}

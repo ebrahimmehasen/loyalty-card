@@ -39,7 +39,7 @@
 ## هيكل الريبو
 - `apps/mobile` → Flutter (العميل). الثيم في `lib/theme/` (`BrandTheme` ThemeExtension + `AppTheme.build`). شاشة نظام التصميم: `lib/debug/design_debug_screen.dart`.
 - `apps/web` → Next.js 16 + Tailwind v4. ثيم البراند: `BrandThemeProvider` بيحط CSS variables. صفحة نظام التصميم: `/design`. اقرأ `apps/web/AGENTS.md` قبل ما تكتب كود Next.
-- `functions` → Cloud Functions (TypeScript, Node 22).
+- `functions` → Cloud Functions (TypeScript, Node 22). تستات على الـ Emulator: `npm --prefix functions test`. داتا تجريبية: `npm run emulators` ثم `npm run seed`.
 - `packages/design-tokens/tokens.json` → **المصدر الوحيد** للألوان والمسافات والـ Radius والظلال. بعد أي تعديل: `npm run tokens` (بيولّد `apps/web/src/styles/tokens.css` و`apps/mobile/lib/theme/tokens.g.dart`).
 - `readableTextOn(color)` موجودة في `apps/web/src/lib/color.ts` و`apps/mobile/lib/theme/color_utils.dart` بنفس المنطق (WCAG). لازم يفضلوا متطابقين.
 
@@ -54,4 +54,6 @@
 - State: Riverpod 3. Routing: go_router في `lib/router.dart` (الـ redirect حسب `authStatusProvider`).
 - النصوص في `lib/l10n/app_ar.arb` (الأساس) و`app_en.arb`. بعد التعديل: `flutter gen-l10n`.
 - Firebase بيشتغل على الـ Emulator لحد ما المشروع الحقيقي يتعمل. التفاصيل: `docs/firebase-setup.md`.
-- `PendingBranchTokenStore` بيحفظ qrToken لو العميل عمل Scan قبل الـ Login. الرئيسية بتاخده وتفتح `/stamp/:token` (الشاشة دي هتتبني في برومبت 4).
+- `PendingBranchTokenStore` بيحفظ qrToken لو العميل فتح رابط QR قبل الـ Login. الرئيسية بتاخده وتفتح `/stamp/:token`.
+- مسار الـ Scan: `/s/:token` (App Link، بيتحوّل في الـ redirect) أو `/scan` (الكاميرا) ← `/stamp/:token` (`StampScreen`: لوكيشن ← `stampCard` ← أنيميشن أو شاشة خطأ).
+- الـ Functions في `europe-west1` (`appFunctions()` في `core/firebase_init.dart`). أكواد أخطاء `stampCard` في `details.code` ومتربوطة بـ `StampFailureCode`.

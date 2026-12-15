@@ -10,7 +10,10 @@ import 'features/auth/ui/otp_screen.dart';
 import 'features/auth/ui/phone_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/home/splash_screen.dart';
-import 'features/stamp/pending_stamp_screen.dart';
+import 'core/pending_branch_token.dart';
+import 'features/stamp/data/qr_link.dart';
+import 'features/stamp/ui/scanner_screen.dart';
+import 'features/stamp/ui/stamp_screen.dart';
 
 /// بيبلّغ الـ Router إن حالة الدخول اتغيرت عشان يعيد الـ redirect.
 class _AuthListenable extends ChangeNotifier {
@@ -28,6 +31,16 @@ final routerProvider = Provider<GoRouter>((ref) {
       final loc = state.matchedLocation;
       final inLogin = loc.startsWith('/login');
       if (kDebugMode && loc.startsWith('/debug')) return null;
+
+      // رابط الـ QR من الكاميرا العادية (App Link): /s/{qrToken}
+      if (loc.startsWith('/s/')) {
+        final token = state.pathParameters['token'] ?? '';
+        if (!isValidQrToken(token)) return '/home';
+        if (status == AuthStatus.ready) return '/stamp/${Uri.encodeComponent(token)}';
+        // لسه مش عامل Login: نحفظ الكود ونكمّل بعد الدخول (الرئيسية بتاخده)
+        ref.read(pendingBranchTokenStoreProvider).save(token);
+        return status == AuthStatus.loading ? '/splash' : (status == AuthStatus.signedOut ? '/login' : '/onboarding/profile');
+      }
 
       switch (status) {
         case AuthStatus.loading:
@@ -49,10 +62,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/onboarding/profile', builder: (_, _) => const CompleteProfileScreen()),
       GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
+      GoRoute(path: '/scan', builder: (_, _) => const ScannerScreen()),
       GoRoute(
         path: '/stamp/:token',
-        builder: (_, s) => PendingStampScreen(qrToken: s.pathParameters['token']!),
+        // المفتاح بالكود: Scan لفرع تاني يبدأ الشاشة من الأول بدل ما يعيد استخدامها
+        builder: (_, s) => StampScreen(key: ValueKey(s.pathParameters['token']), qrToken: s.pathParameters['token']!),
       ),
+      // بيتحوّل في الـ redirect فوق، مش بيتعرض أبداً
+      GoRoute(path: '/s/:token', builder: (_, _) => const SplashScreen()),
       if (kDebugMode)
         GoRoute(
           path: '/debug/design',

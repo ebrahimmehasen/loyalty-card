@@ -1,7 +1,6 @@
 {
   "@@locale": "ar",
   "appName": "كارت الولاء",
-
   "phoneTitle": "أهلاً بيك 👋",
   "phoneSubtitle": "اكتب رقم موبايلك وهنبعتلك كود تأكيد في رسالة",
   "phoneLabel": "رقم الموبايل",
@@ -9,16 +8,20 @@
   "phoneInvalid": "الرقم لازم يكون 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015",
   "sendCode": "ابعت الكود",
   "termsNote": "بالمتابعة، إنت موافق على الشروط وسياسة الخصوصية",
-
   "otpTitle": "اكتب الكود",
   "otpSubtitle": "بعتنا كود من 6 أرقام على الرقم",
   "verify": "تأكيد",
   "resendIn": "تقدر تطلب كود جديد بعد {seconds} ثانية",
-  "@resendIn": { "placeholders": { "seconds": { "type": "int" } } },
+  "@resendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "resend": "ابعت الكود تاني",
   "codeResent": "بعتنا كود جديد",
   "changeNumber": "غيّر الرقم",
-
   "profileTitle": "خلّينا نتعرّف عليك",
   "profileSubtitle": "اسمك وصورتك هيظهروا على كروتك",
   "nameLabel": "الاسم",
@@ -35,7 +38,6 @@
   "cropDone": "تمام",
   "notificationsOptIn": "عايز توصلك إشعارات بالعروض ولما تكون قريب من مكانك المفضل ☕",
   "finish": "يلا بينا",
-
   "errInvalidCode": "الكود غلط، اتأكد منه وجرّب تاني",
   "errCodeExpired": "الكود انتهى، اطلب كود جديد",
   "errTooManyRequests": "محاولات كتير، استنى شوية وجرّب تاني",
@@ -46,15 +48,99 @@
   "errUpload": "مقدرناش نرفع الصورة. جرّب تاني أو كمّل من غيرها",
   "errSaveProfile": "مقدرناش نحفظ بياناتك، جرّب تاني",
   "errUnknown": "حصلت مشكلة، جرّب تاني",
-
   "homeGreeting": "أهلاً يا {name} 👋",
-  "@homeGreeting": { "placeholders": { "name": { "type": "String" } } },
+  "@homeGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "homeEmptyTitle": "لسه مفيش كروت",
   "homeEmptyBody": "اعمل Scan لـ QR أي فرع عشان تبدأ تجمع نقط",
   "signOut": "تسجيل خروج",
   "designSystem": "نظام التصميم",
-
-  "pendingStampTitle": "استلمنا كود الفرع",
-  "pendingStampBody": "تعليم الكارت هيشتغل هنا في التحديث الجاي",
-  "backHome": "رجوع للرئيسية"
+  "backHome": "رجوع للرئيسية",
+  "scan": "Scan",
+  "scanTitle": "اعمل Scan للـ QR",
+  "scanHint": "وجّه الكاميرا على QR الفرع اللي عند الكاشير",
+  "scanInvalid": "الكود ده مش QR فرع من عندنا",
+  "flash": "الفلاش",
+  "cameraDeniedTitle": "محتاجين الكاميرا 📷",
+  "cameraDeniedBody": "اسمح للتطبيق يستخدم الكاميرا عشان تعمل Scan للـ QR",
+  "stampLocating": "بنتأكد إنك في الفرع…",
+  "stampStamping": "بنعلّم الكارت…",
+  "stampSuccessTitle": "الكارت اتعلّم ☕",
+  "stampWelcome": "أهلاً بيك في {brand}! ده أول ختم ليك",
+  "@stampWelcome": {
+    "placeholders": {
+      "brand": {
+        "type": "String"
+      }
+    }
+  },
+  "stampRemaining": "فاضلك {count} على {reward}",
+  "@stampRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "reward": {
+        "type": "String"
+      }
+    }
+  },
+  "rewardTitle": "مبروك 🎉",
+  "rewardBody": "كمّلت الأختام! {reward} مستنيك في {brand}",
+  "@rewardBody": {
+    "placeholders": {
+      "reward": {
+        "type": "String"
+      },
+      "brand": {
+        "type": "String"
+      }
+    }
+  },
+  "rewardHint": "اطلب من الكاشير يصرفهالك",
+  "done": "تمام",
+  "tryAgain": "جرّب تاني",
+  "openSettings": "افتح الإعدادات",
+  "allow": "اسمح",
+  "errTooFarTitle": "لازم تكون جوه الفرع عشان الكارت يتعلّم 📍",
+  "errTooFarBody": "إنت على بُعد حوالي {meters} متر من فرع {branch}. قرّب شوية وجرّب تاني.",
+  "@errTooFarBody": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      },
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "errTooFarBodyShort": "قرّب من الفرع وجرّب تاني.",
+  "errAlreadyTodayTitle": "الكارت اتعلّم النهارده خلاص ☕",
+  "errAlreadyTodayBody": "تقدر تعلّم مرة واحدة في اليوم في {brand}. مستنيينك بكره! 😊",
+  "@errAlreadyTodayBody": {
+    "placeholders": {
+      "brand": {
+        "type": "String"
+      }
+    }
+  },
+  "errBranchInactiveTitle": "الفرع ده مش بيعلّم كروت دلوقتي 🔒",
+  "errBranchInactiveBody": "جرّب فرع تاني من نفس المكان، أو اسأل الكاشير.",
+  "errInvalidQrTitle": "الكود ده مش شغال 🔍",
+  "errInvalidQrBody": "اتأكد إنه QR الفرع، أو اطلب من الكاشير الكود الجديد.",
+  "errLocationOffTitle": "شغّل اللوكيشن 📡",
+  "errLocationOffBody": "محتاجين نتأكد إنك جوه الفرع عشان الكارت يتعلّم.",
+  "errLocationDeniedTitle": "اسمح بالوصول للوكيشن 📍",
+  "errLocationDeniedBody": "بنستخدمه بس وقت الـ Scan عشان نتأكد إنك في الفرع.",
+  "errLocationTimeoutTitle": "مش قادرين نحدد مكانك",
+  "errLocationTimeoutBody": "قرّب من الشباك أو مكان مفتوح وجرّب تاني.",
+  "errNetworkTitle": "مفيش إنترنت 📶",
+  "errNetworkBody": "اتأكد من الاتصال وجرّب تاني.",
+  "errGenericTitle": "حصلت مشكلة",
+  "errGenericBody": "جرّب تاني بعد شوية."
 }

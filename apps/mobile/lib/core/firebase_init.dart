@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -6,6 +7,10 @@ import 'package:flutter/foundation.dart';
 
 import '../firebase_options.dart';
 import 'env.dart';
+
+/// نفس الـ region اللي في functions/src/index.ts
+const functionsRegion = 'europe-west1';
+FirebaseFunctions appFunctions() => FirebaseFunctions.instanceFor(region: functionsRegion);
 
 /// بيشغّل Firebase، ولو في وضع التطوير بيوصّله بالـ Emulators
 /// (البورتات نفسها اللي في firebase.json).
@@ -17,6 +22,7 @@ Future<void> initFirebase() async {
   await FirebaseAuth.instance.useAuthEmulator(host, 9099);
   FirebaseFirestore.instance.useFirestoreEmulator(host, 8080);
   await FirebaseStorage.instance.useStorageEmulator(host, 9199);
+  appFunctions().useFunctionsEmulator(host, 5001);
   if (kIsWeb) {
     // الـ Emulator مش محتاج reCAPTCHA حقيقي
     await FirebaseAuth.instance.setSettings(appVerificationDisabledForTesting: true);

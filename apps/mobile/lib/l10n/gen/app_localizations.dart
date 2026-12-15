@@ -374,23 +374,239 @@ abstract class AppLocalizations {
   /// **'نظام التصميم'**
   String get designSystem;
 
-  /// No description provided for @pendingStampTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'استلمنا كود الفرع'**
-  String get pendingStampTitle;
-
-  /// No description provided for @pendingStampBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعليم الكارت هيشتغل هنا في التحديث الجاي'**
-  String get pendingStampBody;
-
   /// No description provided for @backHome.
   ///
   /// In ar, this message translates to:
   /// **'رجوع للرئيسية'**
   String get backHome;
+
+  /// No description provided for @scan.
+  ///
+  /// In ar, this message translates to:
+  /// **'Scan'**
+  String get scan;
+
+  /// No description provided for @scanTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعمل Scan للـ QR'**
+  String get scanTitle;
+
+  /// No description provided for @scanHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'وجّه الكاميرا على QR الفرع اللي عند الكاشير'**
+  String get scanHint;
+
+  /// No description provided for @scanInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود ده مش QR فرع من عندنا'**
+  String get scanInvalid;
+
+  /// No description provided for @flash.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفلاش'**
+  String get flash;
+
+  /// No description provided for @cameraDeniedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتاجين الكاميرا 📷'**
+  String get cameraDeniedTitle;
+
+  /// No description provided for @cameraDeniedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمح للتطبيق يستخدم الكاميرا عشان تعمل Scan للـ QR'**
+  String get cameraDeniedBody;
+
+  /// No description provided for @stampLocating.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنتأكد إنك في الفرع…'**
+  String get stampLocating;
+
+  /// No description provided for @stampStamping.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنعلّم الكارت…'**
+  String get stampStamping;
+
+  /// No description provided for @stampSuccessTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكارت اتعلّم ☕'**
+  String get stampSuccessTitle;
+
+  /// No description provided for @stampWelcome.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلاً بيك في {brand}! ده أول ختم ليك'**
+  String stampWelcome(String brand);
+
+  /// No description provided for @stampRemaining.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاضلك {count} على {reward}'**
+  String stampRemaining(int count, String reward);
+
+  /// No description provided for @rewardTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبروك 🎉'**
+  String get rewardTitle;
+
+  /// No description provided for @rewardBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّلت الأختام! {reward} مستنيك في {brand}'**
+  String rewardBody(String reward, String brand);
+
+  /// No description provided for @rewardHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب من الكاشير يصرفهالك'**
+  String get rewardHint;
+
+  /// No description provided for @done.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام'**
+  String get done;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب تاني'**
+  String get tryAgain;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح الإعدادات'**
+  String get openSettings;
+
+  /// No description provided for @allow.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمح'**
+  String get allow;
+
+  /// No description provided for @errTooFarTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لازم تكون جوه الفرع عشان الكارت يتعلّم 📍'**
+  String get errTooFarTitle;
+
+  /// No description provided for @errTooFarBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنت على بُعد حوالي {meters} متر من فرع {branch}. قرّب شوية وجرّب تاني.'**
+  String errTooFarBody(int meters, String branch);
+
+  /// No description provided for @errTooFarBodyShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'قرّب من الفرع وجرّب تاني.'**
+  String get errTooFarBodyShort;
+
+  /// No description provided for @errAlreadyTodayTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكارت اتعلّم النهارده خلاص ☕'**
+  String get errAlreadyTodayTitle;
+
+  /// No description provided for @errAlreadyTodayBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدر تعلّم مرة واحدة في اليوم في {brand}. مستنيينك بكره! 😊'**
+  String errAlreadyTodayBody(String brand);
+
+  /// No description provided for @errBranchInactiveTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفرع ده مش بيعلّم كروت دلوقتي 🔒'**
+  String get errBranchInactiveTitle;
+
+  /// No description provided for @errBranchInactiveBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب فرع تاني من نفس المكان، أو اسأل الكاشير.'**
+  String get errBranchInactiveBody;
+
+  /// No description provided for @errInvalidQrTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود ده مش شغال 🔍'**
+  String get errInvalidQrTitle;
+
+  /// No description provided for @errInvalidQrBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتأكد إنه QR الفرع، أو اطلب من الكاشير الكود الجديد.'**
+  String get errInvalidQrBody;
+
+  /// No description provided for @errLocationOffTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شغّل اللوكيشن 📡'**
+  String get errLocationOffTitle;
+
+  /// No description provided for @errLocationOffBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتاجين نتأكد إنك جوه الفرع عشان الكارت يتعلّم.'**
+  String get errLocationOffBody;
+
+  /// No description provided for @errLocationDeniedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمح بالوصول للوكيشن 📍'**
+  String get errLocationDeniedTitle;
+
+  /// No description provided for @errLocationDeniedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنستخدمه بس وقت الـ Scan عشان نتأكد إنك في الفرع.'**
+  String get errLocationDeniedBody;
+
+  /// No description provided for @errLocationTimeoutTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نحدد مكانك'**
+  String get errLocationTimeoutTitle;
+
+  /// No description provided for @errLocationTimeoutBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'قرّب من الشباك أو مكان مفتوح وجرّب تاني.'**
+  String get errLocationTimeoutBody;
+
+  /// No description provided for @errNetworkTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش إنترنت 📶'**
+  String get errNetworkTitle;
+
+  /// No description provided for @errNetworkBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتأكد من الاتصال وجرّب تاني.'**
+  String get errNetworkBody;
+
+  /// No description provided for @errGenericTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حصلت مشكلة'**
+  String get errGenericTitle;
+
+  /// No description provided for @errGenericBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب تاني بعد شوية.'**
+  String get errGenericBody;
 }
 
 class _AppLocalizationsDelegate

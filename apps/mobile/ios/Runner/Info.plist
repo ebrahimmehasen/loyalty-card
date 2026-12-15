@@ -72,8 +72,12 @@
 		<string>en</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>عشان تصوّر صورة لبروفايلك</string>
+	<string>عشان تعمل Scan لـ QR الفرع وتصوّر صورة بروفايلك</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>عشان تختار صورة لبروفايلك</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>بنستخدم مكانك وقت الـ Scan بس، عشان نتأكد إنك جوه الفرع والكارت يتعلّم</string>
+	<key>FlutterDeepLinkingEnabled</key>
+	<true/>
 </dict>
 </plist>

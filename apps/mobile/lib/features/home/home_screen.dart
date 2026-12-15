@@ -39,6 +39,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final profile = ref.watch(currentProfileProvider).value;
 
     return Scaffold(
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => context.push('/scan'),
+        icon: const Icon(Icons.qr_code_scanner_rounded),
+        label: Text(l.scan),
+      ),
       appBar: AppBar(
         centerTitle: false,
         title: Row(

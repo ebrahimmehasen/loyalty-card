@@ -5,10 +5,15 @@
 
 ```bash
 # من جذر الريبو (محتاج Java 21+)
-npx firebase emulators:start --only auth,firestore,storage --project demo-loyalty
-# في terminal تاني
-cd apps/mobile && flutter run
+npm run emulators          # Auth + Firestore + Storage + Functions
+npm run seed               # في terminal تاني: براندين وتلات فروع تجريبية
+npm run web:dev            # صفحة الـ QR: http://localhost:3000/s/demo-downtown
+cd apps/mobile && flutter run --dart-define=FAKE_LOCATION=30.0444,31.2357
 ```
+
+- **الداتا التجريبية:** الـ `qrToken` لكل فرع هو نفس الـ id بتاعه: `demo-downtown` و`demo-zamalek` (كافيه البُن) و`demo-mint-maadi` (نعناع).
+- **`FAKE_LOCATION`:** بيخلّي التطبيق يعتبر إنك واقف في المكان ده بدل الـ GPS. بيشتغل في الـ Debug أو على الـ Emulator بس. `30.0444,31.2357` هو فرع وسط البلد. أي مكان تاني هيطلّع "لازم تكون جوه الفرع".
+- **لو الـ Functions مطلّعة `Failed to load function definition ... fetch failed`:** ده timeout في أول تشغيل. شغّل تاني بعد ما تحط `FUNCTIONS_DISCOVERY_TIMEOUT=60` في الـ environment.
 
 - كود الـ OTP مش بيتبعت SMS. بتلاقيه في Emulator UI (http://localhost:4000/auth) أو:
   `curl http://localhost:9099/emulator/v1/projects/demo-loyalty/verificationCodes`
@@ -31,4 +36,18 @@ cd apps/mobile && flutter run
 5. **iOS:** ارفع APNs Auth Key في Project Settings → Cloud Messaging، وضيف `REVERSED_CLIENT_ID` من `GoogleService-Info.plist` كـ URL Scheme في Xcode (للـ reCAPTCHA fallback).
 6. للتجربة من غير SMS حقيقي: Authentication → Phone → **Phone numbers for testing**.
 7. شغّل على المشروع الحقيقي: `flutter run --dart-define=USE_EMULATORS=false`
-8. ارفع القواعد: `npx firebase deploy --only firestore:rules,storage`
+8. ارفع القواعد والـ Functions: `npx firebase deploy --only firestore:rules,storage,functions`
+
+## روابط الـ QR (App Links / Universal Links)
+الـ QR فيه `https://{الدومين}/s/{qrToken}`. لو التطبيق متسطّب الرابط بيفتحه على طول، ولو لأ بيفتح صفحة الويب اللي فيها زراير التحميل.
+الدومين الافتراضي في الكود `loyalty.example.com`. لما يبقى عندك دومين حقيقي غيّره في 4 أماكن:
+
+| فين | إيه |
+|---|---|
+| `apps/web` (env) | `NEXT_PUBLIC_APP_DOMAIN`، و`ANDROID_SHA256_CERT_FINGERPRINTS` (من `./gradlew signingReport` أو Play Console)، و`APPLE_TEAM_ID` |
+| Android | `appLinkHost=your.domain` في `apps/mobile/android/gradle.properties` |
+| iOS | `APP_LINK_HOST` في `ios/Flutter/Debug.xcconfig` و`Release.xcconfig`، وفعّل **Associated Domains** للـ App ID في Apple Developer |
+| المتاجر | `NEXT_PUBLIC_PLAY_STORE_URL` و`NEXT_PUBLIC_APP_STORE_URL` |
+
+الويب بيقدّم الملفين اللي أندرويد وiOS بيتأكدوا منهم: `/.well-known/assetlinks.json` و`/.well-known/apple-app-site-association`. كل القيم موجودة في `apps/web/.env.example`.
+

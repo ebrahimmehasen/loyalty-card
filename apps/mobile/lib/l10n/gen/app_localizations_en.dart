@@ -159,12 +159,134 @@ class AppLocalizationsEn extends AppLocalizations {
   String get designSystem => 'Design system';
 
   @override
-  String get pendingStampTitle => 'Branch code received';
-
-  @override
-  String get pendingStampBody =>
-      'Stamping your card will work here in the next update';
-
-  @override
   String get backHome => 'Back home';
+
+  @override
+  String get scan => 'Scan';
+
+  @override
+  String get scanTitle => 'Scan the QR';
+
+  @override
+  String get scanHint => 'Point the camera at the branch QR at the counter';
+
+  @override
+  String get scanInvalid => 'This isn\'t one of our branch QR codes';
+
+  @override
+  String get flash => 'Flash';
+
+  @override
+  String get cameraDeniedTitle => 'Camera needed 📷';
+
+  @override
+  String get cameraDeniedBody => 'Allow camera access to scan the QR';
+
+  @override
+  String get stampLocating => 'Checking you\'re at the branch…';
+
+  @override
+  String get stampStamping => 'Stamping your card…';
+
+  @override
+  String get stampSuccessTitle => 'Card stamped ☕';
+
+  @override
+  String stampWelcome(String brand) {
+    return 'Welcome to $brand! This is your first stamp';
+  }
+
+  @override
+  String stampRemaining(int count, String reward) {
+    return '$count more for $reward';
+  }
+
+  @override
+  String get rewardTitle => 'Congrats 🎉';
+
+  @override
+  String rewardBody(String reward, String brand) {
+    return 'Card complete! Your $reward is waiting at $brand';
+  }
+
+  @override
+  String get rewardHint => 'Ask the cashier to redeem it';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get tryAgain => 'Try again';
+
+  @override
+  String get openSettings => 'Open settings';
+
+  @override
+  String get allow => 'Allow';
+
+  @override
+  String get errTooFarTitle => 'You need to be inside the branch 📍';
+
+  @override
+  String errTooFarBody(int meters, String branch) {
+    return 'You\'re about $meters m from $branch. Get closer and try again.';
+  }
+
+  @override
+  String get errTooFarBodyShort => 'Get closer to the branch and try again.';
+
+  @override
+  String get errAlreadyTodayTitle => 'Already stamped today ☕';
+
+  @override
+  String errAlreadyTodayBody(String brand) {
+    return 'You can get one stamp a day at $brand. See you tomorrow! 😊';
+  }
+
+  @override
+  String get errBranchInactiveTitle =>
+      'This branch isn\'t stamping cards right now 🔒';
+
+  @override
+  String get errBranchInactiveBody => 'Try another branch, or ask the cashier.';
+
+  @override
+  String get errInvalidQrTitle => 'This code doesn\'t work 🔍';
+
+  @override
+  String get errInvalidQrBody =>
+      'Make sure it\'s the branch QR, or ask the cashier for the new one.';
+
+  @override
+  String get errLocationOffTitle => 'Turn on location 📡';
+
+  @override
+  String get errLocationOffBody =>
+      'We need to confirm you\'re inside the branch.';
+
+  @override
+  String get errLocationDeniedTitle => 'Allow location access 📍';
+
+  @override
+  String get errLocationDeniedBody =>
+      'Only used while scanning, to confirm you\'re at the branch.';
+
+  @override
+  String get errLocationTimeoutTitle => 'Couldn\'t find your location';
+
+  @override
+  String get errLocationTimeoutBody =>
+      'Move near a window or open space and try again.';
+
+  @override
+  String get errNetworkTitle => 'No internet 📶';
+
+  @override
+  String get errNetworkBody => 'Check your connection and try again.';
+
+  @override
+  String get errGenericTitle => 'Something went wrong';
+
+  @override
+  String get errGenericBody => 'Try again in a bit.';
 }

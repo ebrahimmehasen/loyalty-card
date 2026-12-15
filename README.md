@@ -26,6 +26,8 @@ npm --prefix apps/web install && npm run web:dev    # ثم افتح http://local
 cd apps/mobile && flutter pub get && flutter run    # بيفتح على شاشة نظام التصميم
 npm --prefix functions install && npm run functions:build
 npm install && npm run test:rules                   # تستات Security Rules على الـ Emulator
+npm --prefix functions test                         # تستات الـ Cloud Functions
+npm run emulators && npm run seed                   # Firebase محلي + داتا تجريبية (docs/firebase-setup.md)
 ```
 
 > تستات الـ Rules محتاجة **Java 21 أو أحدث** (Firebase Emulator). لو `java -version` بيطلع نسخة أقدم، خلّي `JAVA_HOME` يشاور على JDK 21.

@@ -154,11 +154,135 @@ class AppLocalizationsAr extends AppLocalizations {
   String get designSystem => 'نظام التصميم';
 
   @override
-  String get pendingStampTitle => 'استلمنا كود الفرع';
-
-  @override
-  String get pendingStampBody => 'تعليم الكارت هيشتغل هنا في التحديث الجاي';
-
-  @override
   String get backHome => 'رجوع للرئيسية';
+
+  @override
+  String get scan => 'Scan';
+
+  @override
+  String get scanTitle => 'اعمل Scan للـ QR';
+
+  @override
+  String get scanHint => 'وجّه الكاميرا على QR الفرع اللي عند الكاشير';
+
+  @override
+  String get scanInvalid => 'الكود ده مش QR فرع من عندنا';
+
+  @override
+  String get flash => 'الفلاش';
+
+  @override
+  String get cameraDeniedTitle => 'محتاجين الكاميرا 📷';
+
+  @override
+  String get cameraDeniedBody =>
+      'اسمح للتطبيق يستخدم الكاميرا عشان تعمل Scan للـ QR';
+
+  @override
+  String get stampLocating => 'بنتأكد إنك في الفرع…';
+
+  @override
+  String get stampStamping => 'بنعلّم الكارت…';
+
+  @override
+  String get stampSuccessTitle => 'الكارت اتعلّم ☕';
+
+  @override
+  String stampWelcome(String brand) {
+    return 'أهلاً بيك في $brand! ده أول ختم ليك';
+  }
+
+  @override
+  String stampRemaining(int count, String reward) {
+    return 'فاضلك $count على $reward';
+  }
+
+  @override
+  String get rewardTitle => 'مبروك 🎉';
+
+  @override
+  String rewardBody(String reward, String brand) {
+    return 'كمّلت الأختام! $reward مستنيك في $brand';
+  }
+
+  @override
+  String get rewardHint => 'اطلب من الكاشير يصرفهالك';
+
+  @override
+  String get done => 'تمام';
+
+  @override
+  String get tryAgain => 'جرّب تاني';
+
+  @override
+  String get openSettings => 'افتح الإعدادات';
+
+  @override
+  String get allow => 'اسمح';
+
+  @override
+  String get errTooFarTitle => 'لازم تكون جوه الفرع عشان الكارت يتعلّم 📍';
+
+  @override
+  String errTooFarBody(int meters, String branch) {
+    return 'إنت على بُعد حوالي $meters متر من فرع $branch. قرّب شوية وجرّب تاني.';
+  }
+
+  @override
+  String get errTooFarBodyShort => 'قرّب من الفرع وجرّب تاني.';
+
+  @override
+  String get errAlreadyTodayTitle => 'الكارت اتعلّم النهارده خلاص ☕';
+
+  @override
+  String errAlreadyTodayBody(String brand) {
+    return 'تقدر تعلّم مرة واحدة في اليوم في $brand. مستنيينك بكره! 😊';
+  }
+
+  @override
+  String get errBranchInactiveTitle => 'الفرع ده مش بيعلّم كروت دلوقتي 🔒';
+
+  @override
+  String get errBranchInactiveBody =>
+      'جرّب فرع تاني من نفس المكان، أو اسأل الكاشير.';
+
+  @override
+  String get errInvalidQrTitle => 'الكود ده مش شغال 🔍';
+
+  @override
+  String get errInvalidQrBody =>
+      'اتأكد إنه QR الفرع، أو اطلب من الكاشير الكود الجديد.';
+
+  @override
+  String get errLocationOffTitle => 'شغّل اللوكيشن 📡';
+
+  @override
+  String get errLocationOffBody =>
+      'محتاجين نتأكد إنك جوه الفرع عشان الكارت يتعلّم.';
+
+  @override
+  String get errLocationDeniedTitle => 'اسمح بالوصول للوكيشن 📍';
+
+  @override
+  String get errLocationDeniedBody =>
+      'بنستخدمه بس وقت الـ Scan عشان نتأكد إنك في الفرع.';
+
+  @override
+  String get errLocationTimeoutTitle => 'مش قادرين نحدد مكانك';
+
+  @override
+  String get errLocationTimeoutBody =>
+      'قرّب من الشباك أو مكان مفتوح وجرّب تاني.';
+
+  @override
+  String get errNetworkTitle => 'مفيش إنترنت 📶';
+
+  @override
+  String get errNetworkBody => 'اتأكد من الاتصال وجرّب تاني.';
+
+  @override
+  String get errGenericTitle => 'حصلت مشكلة';
+
+  @override
+  String get errGenericBody => 'جرّب تاني بعد شوية.';
 }

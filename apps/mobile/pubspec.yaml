@@ -49,6 +49,11 @@ dependencies:
   intl: ^0.20.3
 
   material_ui: ^1.14.0
+  cloud_functions: ^7.2.0
+  mobile_scanner: ^7.5.1
+  geolocator: ^14.2.0
+  confetti: ^0.8.0
+  audioplayers: ^6.8.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -71,6 +76,8 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+  assets:
+    - assets/sounds/
 
   # To add assets to your application, add an assets section, like this:
   # assets:
