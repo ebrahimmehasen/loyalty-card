@@ -42,3 +42,9 @@
 - `functions` → Cloud Functions (TypeScript, Node 22).
 - `packages/design-tokens/tokens.json` → **المصدر الوحيد** للألوان والمسافات والـ Radius والظلال. بعد أي تعديل: `npm run tokens` (بيولّد `apps/web/src/styles/tokens.css` و`apps/mobile/lib/theme/tokens.g.dart`).
 - `readableTextOn(color)` موجودة في `apps/web/src/lib/color.ts` و`apps/mobile/lib/theme/color_utils.dart` بنفس المنطق (WCAG). لازم يفضلوا متطابقين.
+
+## الداتا والصلاحيات
+- المرجع: `docs/data-model.md` (الحقول، مين يقرأ ومين يكتب) والأنواع في `functions/src/models.ts`.
+- Custom Claims: `role`, `brandIds`, `branchIds` (الأخيرة لمدير الفرع).
+- `qrToken` والاشتراك في `branchPrivate/{branchId}` مش في `branches` (العملاء بيقروا `branches`).
+- أي تعديل في `firestore.rules` أو `storage.rules` لازم يتجرّب: `npm run test:rules` (محتاج Java 21+).

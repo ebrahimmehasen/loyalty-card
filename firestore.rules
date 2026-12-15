@@ -1,8 +1,221 @@
 rules_version = '2';
 
-// مبدئي: كل حاجة مقفولة. الصلاحيات الحقيقية هتتكتب في برومبت 2.
+// الشرح الكامل: docs/data-model.md
+// الصلاحيات من Custom Claims: role, brandIds, branchIds
+// القاعدة الذهبية: cards و stampEvents و notificationLog مفيهاش كتابة من أي client.
+
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // ---------- Helpers ----------
+    function signedIn() { return request.auth != null; }
+    function claims() { return request.auth.token; }
+    function role() { return claims().get('role', 'customer'); }
+    function isSuper() { return signedIn() && role() == 'super_admin'; }
+    function myBrandIds() { return claims().get('brandIds', []); }
+    function myBranchIds() { return claims().get('branchIds', []); }
+
+    function isOwnerOf(brandId) {
+      return signedIn() && role() == 'brand_owner' && brandId in myBrandIds();
+    }
+    function isManagerOfBranch(branchId) {
+      return signedIn() && role() == 'branch_manager' && branchId in myBranchIds();
+    }
+    // موظف في البراند (صاحب أو مدير فرع فيه)
+    function isStaffOfBrand(brandId) {
+      return signedIn()
+        && (role() == 'brand_owner' || role() == 'branch_manager')
+        && brandId in myBrandIds();
+    }
+    function branchBrandId(branchId) {
+      return get(/databases/$(database)/documents/branches/$(branchId)).data.brandId;
+    }
+
+    // التعديل بيغيّر الحقول دي بس
+    function onlyChanges(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+    function isValidColor(c) { return c is string && c.matches('^#[0-9A-Fa-f]{6}$'); }
+
+    // ---------- brands ----------
+    match /brands/{brandId} {
+      allow read: if signedIn();
+      allow create, delete: if isSuper();
+      allow update: if isSuper()
+        || (isOwnerOf(brandId)
+            && onlyChanges(['name', 'logo', 'theme', 'reward', 'notificationTemplates'])
+            && validBrandUpdate());
+
+      function validBrandUpdate() {
+        let d = request.resource.data;
+        return d.name is string && d.name.size() > 0 && d.name.size() <= 80
+          && isValidColor(d.theme.primaryColor)
+          && isValidColor(d.theme.accentColor)
+          && d.theme.stampIcon in ['cup', 'donut', 'star', 'custom']
+          && d.reward.stampsRequired is int
+          && d.reward.stampsRequired >= 3 && d.reward.stampsRequired <= 30
+          && d.reward.rewardTitle is string && d.reward.rewardTitle.size() > 0;
+      }
+    }
+
+    // ---------- branches (عام) ----------
+    match /branches/{branchId} {
+      allow read: if signedIn();
+      allow create, delete: if isSuper();
+      allow update: if isSuper()
+        || (isOwnerOf(resource.data.brandId)
+            && onlyChanges(['name', 'address', 'location', 'geohash', 'radiusMeters', 'openingHours'])
+            && validRadius())
+        || (isManagerOfBranch(branchId)
+            && onlyChanges(['openingHours', 'radiusMeters'])
+            && validRadius());
+
+      function validRadius() {
+        let r = request.resource.data.radiusMeters;
+        return r is number && r >= 50 && r <= 2000;
+      }
+    }
+
+    // ---------- branchPrivate (qrToken + الاشتراك) ----------
+    match /branchPrivate/{branchId} {
+      allow read: if isSuper()
+        || isOwnerOf(resource.data.brandId)
+        || isManagerOfBranch(branchId);
+      allow write: if isSuper();
+    }
+
+    // ---------- users ----------
+    match /users/{uid} {
+      function isSelf() { return signedIn() && request.auth.uid == uid; }
+
+      allow read: if isSelf() || isSuper();
+
+      // العميل بيعمل مستنده بنفسه أول مرة (برومبت 3)
+      allow create: if isSuper() || (isSelf()
+        && request.resource.data.role == 'customer'
+        && !('brandIds' in request.resource.data)
+        && request.resource.data.keys().hasOnly(
+             ['name', 'phone', 'photoUrl', 'role', 'fcmTokens', 'notificationsOptIn', 'createdAt', 'updatedAt'])
+        && validName()
+        && request.resource.data.phone == request.auth.token.phone_number
+        && request.resource.data.createdAt == request.time);
+
+      allow update: if isSuper() || (isSelf()
+        && onlyChanges(['name', 'photoUrl', 'fcmTokens', 'notificationsOptIn', 'updatedAt'])
+        && validName());
+
+      allow delete: if isSuper();
+
+      function validName() {
+        let n = request.resource.data.name;
+        return n is string && n.size() >= 1 && n.size() <= 60;
+      }
+    }
+
+    // ---------- cards (Functions بس) ----------
+    match /cards/{cardId} {
+      allow read: if (signedIn() && resource.data.uid == request.auth.uid)
+        || isStaffOfBrand(resource.data.brandId)
+        || isSuper();
+      allow write: if false;
+    }
+
+    // ---------- stampEvents (Functions بس) ----------
+    match /stampEvents/{eventId} {
+      allow read: if (signedIn() && resource.data.uid == request.auth.uid)
+        || isStaffOfBrand(resource.data.brandId)
+        || isSuper();
+      allow write: if false;
+    }
+
+    // ---------- menus ----------
+    match /menus/{branchId} {
+      // الـ get() آخر حاجة عشان الأدمن والمدير مايحتاجوش قراية زيادة
+      function canEditMenu() {
+        return isSuper() || isManagerOfBranch(branchId) || isOwnerOf(branchBrandId(branchId));
+      }
+
+      match /categories/{categoryId} {
+        allow read: if true;
+        allow delete: if canEditMenu();
+        allow create, update: if canEditMenu()
+          && request.resource.data.name is string && request.resource.data.name.size() > 0
+          && request.resource.data.order is number
+          && request.resource.data.isAvailable is bool;
+      }
+
+      match /items/{itemId} {
+        allow read: if true;
+        allow delete: if canEditMenu();
+        allow create, update: if canEditMenu()
+          && request.resource.data.name is string && request.resource.data.name.size() > 0
+          && request.resource.data.categoryId is string
+          && request.resource.data.price is number && request.resource.data.price >= 0
+          && request.resource.data.isAvailable is bool
+          && request.resource.data.order is number;
+      }
+    }
+
+    // ---------- orders ----------
+    match /orders/{orderId} {
+      function isStaffForOrder() {
+        return isSuper()
+          || isOwnerOf(resource.data.brandId)
+          || isManagerOfBranch(resource.data.branchId);
+      }
+      // الانتقالات المسموحة للموظفين: لقدّام بس، وcompleted/cancelled نهائيين
+      function validStaffTransition(from, to) {
+        return (from == 'pending' && to in ['accepted', 'cancelled'])
+          || (from == 'accepted' && to in ['ready', 'cancelled'])
+          || (from == 'ready' && to in ['completed', 'cancelled']);
+      }
+
+      allow read: if (signedIn() && resource.data.uid == request.auth.uid) || isStaffForOrder();
+
+      // الإنشاء من createOrder بس (الأسعار من السيرفر)
+      allow create: if false;
+
+      allow update: if
+        (isStaffForOrder()
+          && onlyChanges(['status', 'updatedAt'])
+          && validStaffTransition(resource.data.status, request.resource.data.status))
+        || (signedIn() && resource.data.uid == request.auth.uid
+          && onlyChanges(['status', 'updatedAt'])
+          && resource.data.status == 'pending'
+          && request.resource.data.status == 'cancelled');
+
+      allow delete: if false;
+    }
+
+    // ---------- campaigns ----------
+    match /campaigns/{campaignId} {
+      function isBrandCampaignStaff(data) {
+        return data.scope == 'brand' && isStaffOfBrand(data.brandId);
+      }
+
+      allow read: if isSuper() || isBrandCampaignStaff(resource.data);
+
+      allow create: if isSuper() || (isBrandCampaignStaff(request.resource.data)
+        && request.resource.data.createdBy == request.auth.uid
+        && !('sentAt' in request.resource.data)
+        && !('stats' in request.resource.data)
+        && request.resource.data.title is string && request.resource.data.title.size() > 0
+        && request.resource.data.body is string && request.resource.data.body.size() > 0);
+
+      // تعديل أو حذف حملة لسه متبعتتش
+      allow update: if isSuper() || (isBrandCampaignStaff(resource.data)
+        && !('sentAt' in resource.data)
+        && onlyChanges(['title', 'body', 'image', 'link', 'segment', 'scheduledAt']));
+      allow delete: if isSuper() || (isBrandCampaignStaff(resource.data) && !('sentAt' in resource.data));
+    }
+
+    // ---------- notificationLog (Functions بس) ----------
+    match /notificationLog/{logId} {
+      allow read: if isSuper();
+      allow write: if false;
+    }
+
+    // أي حاجة تانية مقفولة
     match /{document=**} {
       allow read, write: if false;
     }

@@ -1,10 +1,47 @@
 rules_version = '2';
 
-// مبدئي: كل حاجة مقفولة. الصلاحيات الحقيقية هتتكتب في برومبت 2.
+// الشرح الكامل: docs/data-model.md (قسم Storage)
 service firebase.storage {
   match /b/{bucket}/o {
-    match /{allPaths=**} {
-      allow read, write: if false;
+
+    function signedIn() { return request.auth != null; }
+    function role() { return request.auth.token.get('role', 'customer'); }
+    function isSuper() { return signedIn() && role() == 'super_admin'; }
+    function isOwnerOf(brandId) {
+      return signedIn() && role() == 'brand_owner' && brandId in request.auth.token.get('brandIds', []);
+    }
+    function isManagerOfBranch(branchId) {
+      return signedIn() && role() == 'branch_manager' && branchId in request.auth.token.get('branchIds', []);
+    }
+    function isImage(maxMb) {
+      return request.resource.size < maxMb * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    // صورة العميل
+    match /users/{uid}/{file} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.uid == uid && (request.resource == null || isImage(5));
+    }
+
+    // صور المنيو لكل فرع
+    match /brands/{brandId}/menu/{branchId}/{file} {
+      allow read: if true;
+      allow write: if (isSuper() || isOwnerOf(brandId)
+          || (isManagerOfBranch(branchId) && brandId in request.auth.token.get('brandIds', [])))
+        && (request.resource == null || isImage(5));
+    }
+
+    // لوجو البراند وخلفية الكارت وأيقونة الختم
+    match /brands/{brandId}/{file} {
+      allow read: if true;
+      allow write: if (isSuper() || isOwnerOf(brandId)) && (request.resource == null || isImage(5));
+    }
+
+    // صور الإعلانات
+    match /campaigns/{file} {
+      allow read: if true;
+      allow write: if isSuper() && (request.resource == null || isImage(5));
     }
   }
 }

@@ -25,4 +25,7 @@ npm run tokens            # بعد أي تعديل في tokens.json
 npm --prefix apps/web install && npm run web:dev    # ثم افتح http://localhost:3000/design
 cd apps/mobile && flutter pub get && flutter run    # بيفتح على شاشة نظام التصميم
 npm --prefix functions install && npm run functions:build
+npm install && npm run test:rules                   # تستات Security Rules على الـ Emulator
 ```
+
+> تستات الـ Rules محتاجة **Java 21 أو أحدث** (Firebase Emulator). لو `java -version` بيطلع نسخة أقدم، خلّي `JAVA_HOME` يشاور على JDK 21.
