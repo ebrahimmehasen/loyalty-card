@@ -66,7 +66,7 @@ export function PhonePreview({ title, body, brandName, logo, image }: { title: s
               <div className="rounded-[26px] bg-[#f3eff4] p-3.5 text-[#1c1b1f] shadow-lg">
                 <div className="flex items-center gap-2 text-[11px] text-black/60">
                   <span className="size-5 overflow-hidden rounded-full">{icon}</span>
-                  <span>كارت الولاء</span>
+                  <span>Loyalty Card</span>
                   <span>·</span>
                   <span>{brandName}</span>
                   <span>·</span>

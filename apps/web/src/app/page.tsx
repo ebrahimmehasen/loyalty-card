@@ -6,7 +6,8 @@ export default function Home() {
     <div className="flex min-h-screen flex-col">
       <main className="grid flex-1 place-items-center px-6 py-16">
         <div className="max-w-md text-center">
-          <div className="mx-auto grid size-16 place-items-center rounded-xl bg-primary text-3xl text-on-primary shadow-soft-md">☕</div>
+          {/* eslint-disable-next-line @next/next/no-img-element -- SVG صغير ثابت */}
+          <img src="/logo.svg" alt="" width={72} height={72} className="mx-auto size-18 shadow-soft-md rounded-[22%]" />
           <h1 className="mt-6 text-3xl font-bold">Loyalty Card</h1>
           <p className="mt-3 text-muted">كارت ولاء واحد لكل كافيهاتك المفضلة. اعمل Scan في الفرع، اجمع الأختام، واطلب من المنيو بنقطتين بدل نقطة.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">

@@ -8,7 +8,8 @@ export function LegalPage({ title, updated, children }: { title: string; updated
       <header className="border-b border-border bg-surface">
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-6 py-4">
           <Link href="/" className="flex items-center gap-3 font-bold">
-            <span className="grid size-9 place-items-center rounded-md bg-primary text-lg text-on-primary">☕</span>
+            {/* eslint-disable-next-line @next/next/no-img-element -- SVG صغير ثابت */}
+            <img src="/logo.svg" alt="" width={36} height={36} className="size-9" />
             Loyalty Card
           </Link>
         </div>

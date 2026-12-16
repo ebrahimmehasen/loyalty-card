@@ -265,7 +265,7 @@ export function AdminCampaignsPage() {
 
         <aside className="xl:sticky xl:top-24 xl:self-start">
           <BrandThemeProvider theme={brand?.theme ?? DEFAULT_BRAND_THEME}>
-            <PhonePreview title={title || "عنوان الإعلان"} body={body || "نص الإعلان هيظهر هنا"} brandName={brand?.name ?? "كارت الولاء"} logo={brand?.logo} image={image || undefined} />
+            <PhonePreview title={title || "عنوان الإعلان"} body={body || "نص الإعلان هيظهر هنا"} brandName={brand?.name ?? "Loyalty Card"} logo={brand?.logo} image={image || undefined} />
           </BrandThemeProvider>
         </aside>
       </div>

@@ -12,7 +12,7 @@ const plexArabic = IBM_Plex_Sans_Arabic({
 });
 
 export const metadata: Metadata = {
-  title: "كارت الولاء",
+  title: "Loyalty Card",
   description: "منصة كروت الولاء للكافيهات والمطاعم",
 };
 

@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: PageProps<"/s/[token]">): Pro
   const { token } = await params;
   const info = await getBranchByToken(token);
   return {
-    title: info ? `${info.brandName} · ${info.branchName}` : "كارت الولاء",
+    title: info ? `${info.brandName} · ${info.branchName}` : "Loyalty Card",
     description: "اعمل Scan واجمع نقطك ☕",
     robots: { index: false },
   };

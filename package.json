@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "tokens": "node scripts/gen-tokens.mjs",
+    "icons": "node scripts/gen-app-icon.mjs && cd apps/mobile && dart run flutter_launcher_icons",
     "web:dev": "npm --prefix apps/web run dev",
     "web:build": "npm --prefix apps/web run build",
     "functions:build": "npm --prefix functions run build",

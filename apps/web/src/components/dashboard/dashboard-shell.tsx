@@ -45,7 +45,7 @@ export function Topbar({ start, middle, end }: { start?: ReactNode; middle?: Rea
         {start ?? (
           <Link href="/dashboard" className="flex items-center gap-2 font-bold">
             <span className="grid size-9 place-items-center rounded-md bg-primary text-on-primary">☕</span>
-            <span className="hidden sm:inline">لوحة كارت الولاء</span>
+            <span className="hidden sm:inline">لوحة Loyalty Card</span>
           </Link>
         )}
         <div className="min-w-0 flex-1">{middle}</div>
@@ -105,7 +105,7 @@ function LoginScreen() {
       <form onSubmit={submit} className="w-full max-w-sm rounded-xl border border-border bg-surface p-8 shadow-soft-md">
         <div className="mb-6 text-center">
           <span className="mx-auto grid size-14 place-items-center rounded-lg bg-primary text-2xl text-on-primary">☕</span>
-          <h1 className="mt-4 text-2xl font-bold">لوحة كارت الولاء</h1>
+          <h1 className="mt-4 text-2xl font-bold">لوحة Loyalty Card</h1>
           <p className="mt-1 text-muted">لأصحاب البراندات ومديري الفروع</p>
         </div>
         <div className="flex flex-col gap-4">

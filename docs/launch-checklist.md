@@ -138,7 +138,7 @@ npx firebase ext:install firebase/firestore-send-email
   - ⬜ **قبل الرفع:** غيّر `NEXT_PUBLIC_SUPPORT_EMAIL` (إيميل حقيقي بتتابعه، عليه بتيجي طلبات المسح) و`NEXT_PUBLIC_OPERATOR_NAME` (اسمك أو اسم شركتك) في `apps/web/apphosting.yaml`.
   - ⬜ لو غيّرت حاجة في البيانات اللي التطبيق بيجمعها، حدّث `apps/web/src/app/privacy/page.tsx` وتاريخها.
   - ⬜ طلبات المسح اللي بتيجي بالإيميل (لازم خلال 30 يوم): لسه مفيش أمر جاهز ليها. امسح من Firebase Console حساب الـ Auth و`users/{uid}` وكروته، أو اعمل أمر زي `make-admin` بينادي `deleteAccountLogic`.
-- ⬜ **أيقونة التطبيق:** لسه أيقونة Flutter الافتراضية.
+- ✅ **أيقونة التطبيق:** كوباية جوه ختم (أندرويد Adaptive + Themed، وiOS، والويب). لتعديلها: `scripts/gen-app-icon.mjs` ← `npm run icons`. صورة 512×512 لـ Play Console موجودة في `apps/mobile/assets/icon/icon.png` (صغّرها).
 - ⬜ **Play Console ← Data safety** و**App Store ← Privacy nutrition labels**: البيانات اللي بنجمعها (الموبايل، الاسم، الصورة، اللوكيشن، سجل الزيارات).
 - ⬜ **تصريح Background location** في Play Console مع فيديو قصير (التفاصيل في [firebase-setup.md](firebase-setup.md)).
 - ⬜ **حساب تجربة للمراجعين:** رقم موبايل تجريبي في Authentication ← Phone ← Phone numbers for testing، واكتبه في ملاحظات المراجعة.

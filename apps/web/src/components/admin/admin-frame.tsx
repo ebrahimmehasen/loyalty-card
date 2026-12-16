@@ -46,7 +46,7 @@ export function AdminFrame({ children }: { children: ReactNode }) {
           <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-text text-xl text-surface">🛡️</span>
           <div className="min-w-0">
             <div className="truncate font-bold">لوحة الأدمن</div>
-            <div className="text-xs text-muted">كارت الولاء</div>
+            <div className="text-xs text-muted">Loyalty Card</div>
           </div>
         </div>
       }
