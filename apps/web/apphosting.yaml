@@ -12,7 +12,7 @@ runConfig:
 env:
   # الدومين اللي عليه روابط الـ QR (من غير https://). لازم يطابق appLinkHost في التطبيق
   - variable: NEXT_PUBLIC_APP_DOMAIN
-    value: loyalty.example.com
+    value: loyalty.404legend.space
     availability: [BUILD, RUNTIME]
 
   - variable: NEXT_PUBLIC_PLAY_STORE_URL

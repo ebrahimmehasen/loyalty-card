@@ -3,8 +3,8 @@ import 'package:loyalty_card/features/stamp/data/qr_link.dart';
 
 void main() {
   test('extracts token from branch URLs', () {
-    expect(extractQrToken('https://loyalty.example.com/s/demo-downtown'), 'demo-downtown');
-    expect(extractQrToken('https://loyalty.example.com/s/abc_123/'), 'abc_123');
+    expect(extractQrToken('https://loyalty.404legend.space/s/demo-downtown'), 'demo-downtown');
+    expect(extractQrToken('https://loyalty.404legend.space/s/abc_123/'), 'abc_123');
     expect(extractQrToken('  http://localhost:3000/s/tok  '), 'tok');
   });
 

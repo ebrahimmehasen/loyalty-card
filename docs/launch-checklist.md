@@ -23,7 +23,7 @@
 - ✅ **اسم التطبيق على الموبايل:** `Loyalty Card` (Android: `AndroidManifest.xml`، iOS: `Info.plist`). جوه التطبيق النصوص لسه عربي أولاً.
 - ✅ **الـ Package ID** (مايتغيّرش بعد أول رفع): Android `com.loyaltycard.loyalty_card`، iOS `com.loyaltycard.loyaltyCard`.
 - ✅ **استضافة الويب:** Firebase App Hosting (`apps/web/apphosting.yaml`).
-- ⬜ **الدومين:** لسه `loyalty.example.com` في 4 أماكن (شوف خطوة 6).
+- ✅ **الدومين:** `loyalty.404legend.space` (Subdomain من `404legend.space`). اتحط في كل الأماكن اللي في خطوة 6.
 
 ## 2) مشروع Firebase
 
@@ -66,8 +66,12 @@ npm run make-admin -- --project <project-id> --email you@example.com --name "ا�
 2. اربطه بريبو GitHub `loyalty-card`، Branch `main`، **Root directory: `apps/web`**.
 3. اختار (أو اعمل) **Web app** في المشروع. إعداداته بتوصل للـ build لوحدها (`FIREBASE_WEBAPP_CONFIG`)، و`next.config.ts` بيحوّلها لـ `NEXT_PUBLIC_FIREBASE_*`.
 4. أي push على `main` بيعمل deploy أوتوماتيك.
-5. عدّل `apps/web/apphosting.yaml`: `NEXT_PUBLIC_APP_DOMAIN`، وبعد النشر لينكات المتاجر والبصمات (خطوة 7).
-6. **Custom domain:** App Hosting ← Settings ← Add custom domain، وحط سجلات الـ DNS اللي بيديهالك عند شركة الدومين.
+5. `NEXT_PUBLIC_APP_DOMAIN` في `apps/web/apphosting.yaml` متظبط على `loyalty.404legend.space`. بعد النشر عدّل لينكات المتاجر والبصمات (خطوة 7).
+6. **Custom domain:** App Hosting ← Settings ← **Add custom domain** ← `loyalty.404legend.space`.
+   - Firebase هيديك سجلات DNS للـ Subdomain `loyalty` (غالباً `A` و`TXT`، وساعات `CNAME` للتحقق). انسخها **زي ما هي** من الشاشة.
+   - حطها في المكان اللي بيدير الـ DNS بتاع `404legend.space`: شركة الدومين، أو Vercel لو الـ Nameservers بتاعته متوجّهة لـ Vercel (Vercel ← Domains ← `404legend.space` ← DNS Records).
+   - ماتلمسش سجلات الـ Subdomains التانية (زي `afroegypt`): السجلات الجديدة باسم `loyalty` بس.
+   - استنى لحد ما Firebase يقول **Connected** وشهادة الـ SSL تطلع (من دقايق لـ 24 ساعة).
 
 تأكد بعد النشر:
 - `https://<domain>/dashboard` بيفتح صفحة الدخول.
@@ -76,7 +80,7 @@ npm run make-admin -- --project <project-id> --email you@example.com --name "ا�
 
 ## 6) الدومين في التطبيق
 
-لما الدومين يبقى جاهز، غيّر `loyalty.example.com` في:
+الدومين `loyalty.404legend.space` موجود في الأماكن دي. لو غيّرته، غيّره فيهم كلهم:
 1. `apps/mobile/android/app/build.gradle.kts` (الافتراضي بتاع `appLinkHost`).
 2. `apps/mobile/ios/Flutter/Debug.xcconfig` و`Release.xcconfig` (`APP_LINK_HOST`).
 3. `apps/web/apphosting.yaml` (`NEXT_PUBLIC_APP_DOMAIN`).
