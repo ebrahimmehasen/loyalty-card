@@ -165,7 +165,11 @@ export interface Campaign {
   segment: { type: "all" | "inactive" | "nearReward"; days?: number };
   scheduledAt?: Timestamp;
   sentAt?: Timestamp;
-  stats?: { sent: number; opened: number };
+  /** بيتكتب من onCampaignCreated بس */
+  status?: "sent" | "failed";
+  error?: "INVALID" | "DAILY_LIMIT" | "BRAND_NOT_FOUND";
+  /** targeted: اللي في الشريحة وموافقين على الإشعارات وعندهم جهاز */
+  stats?: { sent: number; opened: number; targeted?: number };
   createdBy: string;
   createdAt: Timestamp;
 }

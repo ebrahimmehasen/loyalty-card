@@ -7,8 +7,9 @@ import { Input } from "@/components/ui/input";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { useAuth } from "./auth-provider";
 
-const roleLabel = { super_admin: "مدير السيستم", brand_owner: "صاحب البراند", branch_manager: "مدير فرع" } as const;
+export const roleLabel = { super_admin: "مدير السيستم", brand_owner: "صاحب البراند", branch_manager: "مدير فرع" } as const;
 
+/** بوابة الدخول: لو مش عامل Login يظهر فورم الدخول، ولو مش موظف رسالة */
 export function DashboardShell({ children }: { children: ReactNode }) {
   const { staff, loading, signOut } = useAuth();
 
@@ -31,29 +32,36 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       </Centered>
     );
   }
+  return <>{children}</>;
+}
 
+/** الشريط اللي فوق: اللوجو، أي حاجة في النص (اختيار الفرع)، والمستخدم */
+export function Topbar({ start, middle, end }: { start?: ReactNode; middle?: ReactNode; end?: ReactNode }) {
+  const { staff, signOut } = useAuth();
+  if (!staff) return null;
   return (
-    <div className="min-h-dvh">
-      <header className="sticky top-0 z-30 border-b border-border bg-surface/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
+    <header className="sticky top-0 z-30 border-b border-border bg-surface/90 backdrop-blur">
+      <div className="flex h-16 items-center gap-3 px-4 sm:px-6">
+        {start ?? (
           <Link href="/dashboard" className="flex items-center gap-2 font-bold">
             <span className="grid size-9 place-items-center rounded-md bg-primary text-on-primary">☕</span>
-            <span>لوحة كارت الولاء</span>
+            <span className="hidden sm:inline">لوحة كارت الولاء</span>
           </Link>
-          <div className="ms-auto flex items-center gap-2">
-            <div className="hidden text-end text-sm leading-tight sm:block">
-              <div className="font-medium">{staff.user.email}</div>
-              <div className="text-muted">{roleLabel[staff.role]}</div>
-            </div>
-            <ThemeToggle />
-            <Button variant="ghost" size="sm" onClick={signOut}>
-              خروج
-            </Button>
-          </div>
+        )}
+        <div className="min-w-0 flex-1">{middle}</div>
+        {end}
+        <div className="hidden text-end text-sm leading-tight lg:block">
+          <div className="max-w-48 truncate font-medium">{staff.user.email}</div>
+          <div className="text-muted">{staff.role && staff.role !== "customer" ? roleLabel[staff.role] : ""}</div>
         </div>
-      </header>
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">{children}</main>
-    </div>
+        <div className="hidden xl:block">
+          <ThemeToggle />
+        </div>
+        <Button variant="ghost" size="sm" onClick={signOut}>
+          خروج
+        </Button>
+      </div>
+    </header>
   );
 }
 

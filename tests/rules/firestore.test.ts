@@ -386,6 +386,20 @@ describe("campaigns", () => {
     await assertSucceeds(updateDoc(doc(fs("ownerA"), "campaigns/campA"), { title: "معدّل" }));
     await assertFails(updateDoc(doc(fs("ownerA"), "campaigns/campAsent"), { title: "معدّل" }));
   });
+  test("brand campaign must be short, valid, and sent now", async () => {
+    const c = (extra: object) => addDoc(collection(fs("ownerA"), "campaigns"), { ...newBrandCampaign("ownerA"), ...extra });
+    await assertSucceeds(c({ segment: { type: "nearReward" } }));
+    await assertFails(c({ title: "x".repeat(66) }));
+    await assertFails(c({ body: "x".repeat(181) }));
+    await assertFails(c({ segment: { type: "vip" } }));
+    await assertFails(c({ segment: { type: "inactive" } }));
+    await assertFails(c({ status: "sent" }));
+    await assertFails(c({ scheduledAt: new Date(Date.now() + 86400000) }));
+    await assertFails(c({ createdBy: "someoneElse" }));
+  });
+  test("cannot edit a campaign the function already handled", async () => {
+    await assertFails(updateDoc(doc(fs("ownerA"), "campaigns/campAfailed"), { title: "معدّل" }));
+  });
   test("customer cannot create campaign", async () => {
     await assertFails(addDoc(collection(fs("customer"), "campaigns"), newBrandCampaign("cust1")));
   });

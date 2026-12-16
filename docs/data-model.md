@@ -161,9 +161,20 @@
 إشعارات الطلبات معاملات (transactional): بتوصل لأي حد طلب، وإذن الإشعارات بيتطلب بعد أول طلب. `notificationsOptIn` للعروض وإشعارات القرب بس.
 
 ### `campaigns/{id}`
-`scope (global|brand), brandId?, title, body, image?, link?, segment {type: all|inactive|nearReward, days?}, scheduledAt?, sentAt?, stats {sent, opened}, createdBy, createdAt`
+`scope (global|brand), brandId?, title, body, image?, link?, segment {type: all|inactive|nearReward, days?}, scheduledAt?, status? (sent|failed), error?, sentAt?, stats {sent, opened, targeted?}, createdBy, createdAt`
 
-قراءة/إنشاء: super_admin أي حاجة، موظفين البراند لـ `scope = brand` بتاع براندهم. `sentAt` و`stats` بتتكتب من Function بس.
+قراءة/إنشاء: super_admin أي حاجة، موظفين البراند لـ `scope = brand` بتاع براندهم. `status` و`sentAt` و`stats` بتتكتب من Function بس.
+
+#### إرسال حملة البراند (`onCampaignCreated`) — برومبت 8
+اللوحة بتعمل `create` لمستند فيه `scope: "brand"` بس (القواعد: `title` 1–65، `body` 1–180، `segment` صح، `inactive.days` من 1 لـ 365، `createdBy` = اللي عامل Login، `createdAt` = وقت السيرفر، ومن غير `scheduledAt/status/sentAt/stats`). الحملة بتتبعت على طول، ومحدش يعدّلها أو يمسحها بعد ما الـ Function تمسكها.
+
+الـ Function (Trigger على الإنشاء) جوه Transaction بتتأكد إنها ماتبعتتش قبل كده، وبعدين:
+- نص غلط ← `status: failed, error: INVALID`
+- البراند بعت حملتين النهارده بتوقيت القاهرة ← `status: failed, error: DAILY_LIMIT` (`MAX_BRAND_CAMPAIGNS_PER_DAY = 2`)
+- غير كده ← `status: sent, sentAt` وبعدين بتبعت لكل عميل في الشريحة موافق على الإشعارات (`notificationsOptIn`) وعنده جهاز، على قناة `offers` و`data: {type: "campaign", campaignId, brandId, cardId}` (الضغط بيفتح الكارت). في الآخر بتكتب `stats.sent` (اللي وصل) و`stats.targeted` (عدد الأجهزة).
+
+الشرايح: `all` كل اللي عنده كارت؛ `inactive` آخر ختم (أو التسجيل) من `days` يوم أو أكتر (الافتراضي 14)؛ `nearReward` فاضله 1–3 أختام. نفس المنطق في `functions/src/campaign/sendCampaign.ts` و`apps/web/src/lib/segments.ts` (اللوحة بتعرض عدد الشريحة قبل الإرسال).
+Indexes: `campaigns (scope, brandId, createdAt)` للسجل، و`campaigns (brandId, sentAt)` لحد اليوم.
 
 ### `notificationLog/{uid}_{brandId}_{YYYY-MM-DD}`
 `uid, brandId, branchId, template, sentAt` — Functions بس. super_admin يقرأ.

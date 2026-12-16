@@ -9,7 +9,7 @@ export interface PushMessage {
   body: string;
   data: Record<string, string>;
   /** قناة Android (لازم تكون معمولة في MainActivity) */
-  channel?: "orders" | "nearby";
+  channel?: "orders" | "nearby" | "offers";
 }
 
 /**

@@ -206,25 +206,38 @@ service cloud.firestore {
     }
 
     // ---------- campaigns ----------
+    // حملات البراند بتتبعت على طول من onCampaignCreated (حد 2 في اليوم).
+    // المجدولة والعامة للأدمن بس (برومبت 9).
     match /campaigns/{campaignId} {
       function isBrandCampaignStaff(data) {
         return data.scope == 'brand' && isStaffOfBrand(data.brandId);
+      }
+      function validSegment(seg) {
+        return seg is map && (seg.type in ['all', 'nearReward']
+          || (seg.type == 'inactive' && seg.days is int && seg.days >= 1 && seg.days <= 365));
+      }
+      // نفس حدود الإشعار على شاشة الموبايل (زي قوالب القرب)
+      function validBrandCampaign(d) {
+        return d.keys().hasOnly(['scope', 'brandId', 'title', 'body', 'image', 'link', 'segment', 'createdBy', 'createdAt'])
+          && d.title is string && d.title.size() > 0 && d.title.size() <= 65
+          && d.body is string && d.body.size() > 0 && d.body.size() <= 180
+          && validSegment(d.segment);
       }
 
       allow read: if isSuper() || isBrandCampaignStaff(resource.data);
 
       allow create: if isSuper() || (isBrandCampaignStaff(request.resource.data)
         && request.resource.data.createdBy == request.auth.uid
-        && !('sentAt' in request.resource.data)
-        && !('stats' in request.resource.data)
-        && request.resource.data.title is string && request.resource.data.title.size() > 0
-        && request.resource.data.body is string && request.resource.data.body.size() > 0);
+        && request.resource.data.createdAt == request.time
+        && validBrandCampaign(request.resource.data));
 
       // تعديل أو حذف حملة لسه متبعتتش
       allow update: if isSuper() || (isBrandCampaignStaff(resource.data)
-        && !('sentAt' in resource.data)
-        && onlyChanges(['title', 'body', 'image', 'link', 'segment', 'scheduledAt']));
-      allow delete: if isSuper() || (isBrandCampaignStaff(resource.data) && !('sentAt' in resource.data));
+        && !('sentAt' in resource.data) && !('status' in resource.data)
+        && onlyChanges(['title', 'body', 'image', 'link', 'segment'])
+        && validBrandCampaign(request.resource.data));
+      allow delete: if isSuper() || (isBrandCampaignStaff(resource.data)
+        && !('sentAt' in resource.data) && !('status' in resource.data));
     }
 
     // ---------- notificationLog (Functions بس) ----------

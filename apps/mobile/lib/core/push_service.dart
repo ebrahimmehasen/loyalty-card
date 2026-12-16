@@ -110,6 +110,8 @@ class PushService {
       if (d['type'] == 'order' && d['orderId'] is String) router.push('/orders/${d['orderId']}');
       // إشعار القرب: يفتح منيو الفرع ده على طول
       if (d['type'] == 'nearby' && d['branchId'] is String) router.push('/order/${d['branchId']}');
+      // عرض من البراند (لوحة الفرع): يفتح كارت البراند ده
+      if (d['type'] == 'campaign' && d['cardId'] is String) router.push('/card/${d['cardId']}');
     }
 
     _subs
@@ -124,7 +126,7 @@ class PushService {
         if (messenger == null || !messenger.mounted) return;
         messenger.showSnackBar(SnackBar(
           content: Text([n.title, n.body].whereType<String>().join('\n')),
-          action: m.data['type'] == 'order' || m.data['type'] == 'nearby'
+          action: const {'order', 'nearby', 'campaign'}.contains(m.data['type'])
               ? SnackBarAction(label: AppLocalizations.of(messenger.context).view, onPressed: () => open(m))
               : null,
         ));

@@ -114,6 +114,89 @@ console.log("✓ menus:", itemCount, "items");
 for (const b of branches) console.log(`  /s/${b.token}  → ${b.name} (${b.lat}, ${b.lng})`);
 
 // ---------------------------------------------------------------------------
+// عملاء وزيارات وطلبات تجريبية لكافيه البُن (للوحة الفرع: الأرقام والرسم والجداول)
+// ---------------------------------------------------------------------------
+const DAY = 24 * 60 * 60 * 1000;
+const now = Date.now();
+let seedRand = 7;
+const rand = () => ((seedRand = (seedRand * 16807) % 2147483647) / 2147483647);
+const pick = (arr) => arr[Math.floor(rand() * arr.length)];
+const names = ["أحمد سمير", "منى علي", "كريم حسن", "سارة محمود", "يوسف عادل", "نور الهدى", "عمر خالد", "هبة مصطفى",
+  "محمد طارق", "ريم إبراهيم", "علي جمال", "دينا فؤاد", "مازن شريف", "ملك أشرف"];
+const bunnBranches = branches.filter((b) => b.brandId === "demo-bunn");
+const custBatch = db.batch();
+let eventCount = 0;
+names.forEach((name, i) => {
+  const uid = `demo-cust-${i + 1}`;
+  const phone = `+2010${String(10000000 + i * 1234567).slice(0, 8)}`;
+  // 3 عملاء سجّلوا النهارده، والباقي على مدار شهرين
+  const joinedAgo = i < 3 ? 0 : 3 + Math.floor(rand() * 60);
+  const joinedBranch = i % 3 === 0 ? bunnBranches[1] : bunnBranches[0];
+  const joinedAt = now - joinedAgo * DAY - Math.floor(rand() * 6) * 3600 * 1000;
+  // زيارات: آخر زيارة من 0 لـ 40 يوم (فيه غايبين)
+  const visits = i < 3 ? 1 : 1 + Math.floor(rand() * 9);
+  const lastAgo = i < 3 ? 0 : i % 5 === 0 ? 20 + Math.floor(rand() * 20) : Math.floor(rand() * 7);
+  let stamps = 0;
+  let lastStampAt = joinedAt;
+  for (let v = 0; v < visits; v++) {
+    const at = Math.max(joinedAt, now - (lastAgo + (visits - 1 - v) * 2) * DAY - Math.floor(rand() * 8) * 3600 * 1000);
+    const branch = v === 0 ? joinedBranch : pick(bunnBranches);
+    const isOrder = v > 0 && rand() < 0.25;
+    custBatch.set(db.collection("stampEvents").doc(), {
+      cardId: `demo-bunn_${uid}`, brandId: "demo-bunn", uid, branchId: branch.id, branchName: branch.name,
+      type: isOrder ? "order" : "scan", points: isOrder ? 2 : 1, createdAt: Timestamp.fromMillis(at),
+    });
+    stamps += isOrder ? 2 : 1;
+    lastStampAt = Math.max(lastStampAt, at);
+    eventCount++;
+  }
+  // عميل صرف مكافأة
+  let rewardsRedeemed = 0;
+  if (stamps >= 10) {
+    custBatch.set(db.collection("stampEvents").doc(), {
+      cardId: `demo-bunn_${uid}`, brandId: "demo-bunn", uid, branchId: "demo-downtown", branchName: "وسط البلد",
+      type: "redeem", points: -10, redeemedBy: "demo-mgr-downtown", createdAt: Timestamp.fromMillis(now - 2 * 3600 * 1000),
+    });
+    stamps -= 10;
+    rewardsRedeemed = 1;
+    eventCount++;
+  }
+  custBatch.set(db.doc(`users/${uid}`), {
+    name, phone, role: "customer", fcmTokens: [], notificationsOptIn: i % 4 !== 3, createdAt: Timestamp.fromMillis(joinedAt),
+  });
+  custBatch.set(db.doc(`cards/demo-bunn_${uid}`), {
+    brandId: "demo-bunn", uid, customerName: name, customerPhone: phone,
+    stamps, totalStampsEver: stamps + rewardsRedeemed * 10, rewardsRedeemed,
+    lastStampAt: Timestamp.fromMillis(lastStampAt), lastVisitBranchId: joinedBranch.id,
+    joinedAt: Timestamp.fromMillis(joinedAt), joinedBranchId: joinedBranch.id,
+    ...(lastAgo === 0 ? { lastScanDate: new Date(now + 2 * 3600 * 1000).toISOString().slice(0, 10) } : {}),
+  });
+});
+// طلبات النهارده في وسط البلد بحالات مختلفة (للـ Kanban)
+const orderSpecs = [
+  ["pending", 3, [["latte", "لاتيه", 55, 2], ["croissant", "كرواسون", 45, 1]], "من غير سكر لو سمحت"],
+  ["pending", 1, [["cold-brew", "كولد برو", 65, 1]]],
+  ["accepted", 9, [["cappuccino", "كابتشينو", 55, 1], ["espresso", "إسبريسو", 35, 1]]],
+  ["ready", 14, [["iced-latte", "آيس لاتيه", 60, 2]]],
+  ["completed", 60, [["turkish", "قهوة تركي", 30, 1]]],
+  ["completed", 180, [["latte", "لاتيه", 55, 1]]],
+];
+orderSpecs.forEach(([status, minsAgo, lines, notes], i) => {
+  const uid = `demo-cust-${i + 4}`;
+  const at = Timestamp.fromMillis(now - minsAgo * 60 * 1000);
+  custBatch.set(db.doc(`orders/demo-order-${i + 1}`), {
+    brandId: "demo-bunn", brandName: "كافيه البُن", branchId: "demo-downtown", branchName: "وسط البلد",
+    uid, customerName: names[i + 3], customerPhone: `+2011${String(20000000 + i * 777777).slice(0, 8)}`,
+    items: lines.map(([itemId, name, price, qty]) => ({ itemId, name, price, qty })),
+    total: lines.reduce((s, [, , price, qty]) => s + price * qty, 0),
+    status, ...(notes ? { notes } : {}), pointsAwarded: status === "completed",
+    statusHistory: [{ status: "pending", at, by: uid }], createdAt: at, updatedAt: at,
+  });
+});
+await custBatch.commit();
+console.log("✓ demo customers:", names.length, "cards,", eventCount, "visits,", orderSpecs.length, "orders");
+
+// ---------------------------------------------------------------------------
 // حسابات موظفين تجريبية (Auth Emulator بس) — للوحة الفرع وتجربة صرف المكافأة
 // الباسورد ده للـ Emulator المحلي بس، مش لأي مشروع حقيقي.
 // ---------------------------------------------------------------------------

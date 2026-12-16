@@ -48,6 +48,12 @@ cd apps/mobile && flutter run --dart-define=FAKE_LOCATION=30.0444,31.2357
     - **iOS:** نص `NSLocationAlwaysAndWhenInUseUsageDescription` في `Info.plist`. مش محتاجين Background Mode للـ location (الـ region monitoring بيصحّي التطبيق لوحده). المشروع بيستخدم Swift Package Manager (مفيش Podfile)، و`permission_handler` بيحدد الأذونات من مفاتيح `Info.plist`. أول build على آيفون حقيقي: اتأكد إن طلب "Always" بيظهر بعد "While Using".
     - iOS بيسمح بـ 20 منطقة بس: التطبيق بيسجّل أقرب 19 فرع + دايرة تحديث.
     - الـ Geofencing ما بيشتغلش على الويب ولا على المحاكي من غير ما تحدد مكان وهمي (Android Emulator: Extended controls → Location؛ iOS Simulator: Features → Location).
+11. **لوحة الويب (برومبت 8):**
+    - في `apps/web/.env.local` حط `NEXT_PUBLIC_USE_EMULATORS=false` وبيانات المشروع من Project Settings → Your apps → Web (`NEXT_PUBLIC_FIREBASE_API_KEY`، `..._AUTH_DOMAIN`، `..._PROJECT_ID`، `..._APP_ID`، `..._STORAGE_BUCKET`). الملف ده مايترفعش على GitHub.
+    - **صور المنيو:** اللوحة بترفع على Storage من الدومين بتاعها. لو الصورة مابتظهرش أو الرفع بيفشل بـ CORS، اعمل `cors.json` فيه دومين اللوحة وطبّقه بـ `gsutil cors set cors.json gs://<bucket>`.
+    - **Scanner صرف المكافأة:** المتصفح مش بيفتح الكاميرا غير على **HTTPS** (أو `localhost`). Firebase Hosting / Vercel بيدّوا HTTPS لوحدهم. لو الكاشير عنده قارئ باركود USB، بيكتب الكود في الخانة اللي تحت الكاميرا ويدوس Enter.
+    - **إشعارات العروض:** قناة `offers` ("العروض") بتتعمل في `MainActivity.kt`. البراند يبعت حملتين في اليوم بالكتير.
+    - حسابات الموظفين: بتتعمل بالـ Admin SDK مع الـ Custom Claims (`role`, `brandIds`, `branchIds`) — زي `functions/scripts/seed-emulator.mjs`. لوحة الـ super_admin لإنشاء الحسابات جاية في برومبت 9.
 
 ## روابط الـ QR (App Links / Universal Links)
 الـ QR فيه `https://{الدومين}/s/{qrToken}`. لو التطبيق متسطّب الرابط بيفتحه على طول، ولو لأ بيفتح صفحة الويب اللي فيها زراير التحميل.

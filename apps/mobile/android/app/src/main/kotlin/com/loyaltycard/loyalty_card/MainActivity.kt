@@ -17,7 +17,10 @@ class MainActivity : FlutterActivity() {
             val nearby = NotificationChannel("nearby", "إنت قريب من فرع", NotificationManager.IMPORTANCE_DEFAULT).apply {
                 description = "تنبيه لما تقرب من فرع مكان بتجمع فيه نقط"
             }
-            getSystemService(NotificationManager::class.java).createNotificationChannels(listOf(channel, nearby))
+            val offers = NotificationChannel("offers", "العروض", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = "عروض من الأماكن اللي عندك فيها كارت"
+            }
+            getSystemService(NotificationManager::class.java).createNotificationChannels(listOf(channel, nearby, offers))
         }
     }
 }

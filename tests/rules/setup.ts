@@ -110,6 +110,7 @@ export async function seed(env: RulesTestEnvironment) {
       put("orders/oA1done", order("brandA", "branchA1", "cust1", "completed")),
       put("campaigns/campA", { scope: "brand", brandId: "brandA", title: "عرض", body: "خصم", segment: { type: "all" }, createdBy: "ownerA", createdAt: now }),
       put("campaigns/campAsent", { scope: "brand", brandId: "brandA", title: "عرض", body: "خصم", segment: { type: "all" }, createdBy: "ownerA", createdAt: now, sentAt: now }),
+      put("campaigns/campAfailed", { scope: "brand", brandId: "brandA", title: "عرض", body: "خصم", segment: { type: "all" }, createdBy: "ownerA", createdAt: now, status: "failed" }),
       put("campaigns/campG", { scope: "global", title: "عام", body: "للكل", segment: { type: "all" }, createdBy: "admin", createdAt: now }),
       put("notificationLog/cust1_brandA_2026-12-15", { uid: "cust1", brandId: "brandA", branchId: "branchA1", template: "normal", sentAt: now }),
     ]);
