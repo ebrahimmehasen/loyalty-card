@@ -141,7 +141,11 @@ npx firebase ext:install firebase/firestore-send-email
 - ✅ **سياسة الخصوصية:** `https://<الدومين>/privacy` (عربي وإنجليزي)، ولينكها في شاشة الدخول وفي قايمة التطبيق. حطها في Play Console وApp Store Connect.
   - ⬜ **قبل الرفع:** غيّر `NEXT_PUBLIC_SUPPORT_EMAIL` (إيميل حقيقي بتتابعه، عليه بتيجي طلبات المسح) و`NEXT_PUBLIC_OPERATOR_NAME` (اسمك أو اسم شركتك) في `apps/web/apphosting.yaml`.
   - ⬜ لو غيّرت حاجة في البيانات اللي التطبيق بيجمعها، حدّث `apps/web/src/app/privacy/page.tsx` وتاريخها.
-  - ⬜ طلبات المسح اللي بتيجي بالإيميل (لازم خلال 30 يوم): لسه مفيش أمر جاهز ليها. امسح من Firebase Console حساب الـ Auth و`users/{uid}` وكروته، أو اعمل أمر زي `make-admin` بينادي `deleteAccountLogic`.
+  - ✅ طلبات المسح اللي بتيجي بالإيميل (لازم خلال 30 يوم): اتأكد إن الإيميل جاي من صاحب الرقم (مثلاً اتصل بيه)، وبعدين:
+    ```powershell
+    npm run delete-customer -- --project <project-id> --phone 01012345678
+    ```
+    بيعرض العميل وكروته بس. لو هو الصح زوّد `--yes` عشان يتمسح فعلاً (نفس منطق زرار التطبيق). محتاج `gcloud auth application-default login` مرة واحدة زي `make-admin`.
 - ✅ **أيقونة التطبيق:** كوباية جوه ختم (أندرويد Adaptive + Themed، وiOS، والويب). لتعديلها: `scripts/gen-app-icon.mjs` ← `npm run icons`. صورة 512×512 لـ Play Console موجودة في `apps/mobile/assets/icon/icon.png` (صغّرها).
 - ⬜ **Play Console ← Data safety** و**App Store ← Privacy nutrition labels**: البيانات اللي بنجمعها (الموبايل، الاسم، الصورة، اللوكيشن، سجل الزيارات).
 - ⬜ **تصريح Background location** في Play Console مع فيديو قصير (التفاصيل في [firebase-setup.md](firebase-setup.md)).

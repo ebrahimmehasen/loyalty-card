@@ -244,6 +244,7 @@ Index: `orders (uid, brandId, createdAt)` لفحص "طلب النهارده".
 - `campaigns/{id}/opens/{uid}` بيفضل (مفيهوش غير وقت الفتح).
 - **أخطاء** (`details.code`): `STAFF_ACCOUNT` (حسابات الموظفين بتتقفل من الأدمن)، `OPEN_ORDERS` (عنده طلب pending/accepted/ready).
 - لو اتنادت تاني بعد ما الحساب اتمسح من الـ Auth مابتقعش.
+- طلبات المسح بالإيميل: `npm run delete-customer` (`functions/scripts/delete-customer.mjs`) بينادي نفس `deleteAccountLogic`. من غير `--yes` بيعرض بس.
 
 الصفحات العامة على الويب: `/privacy` (سياسة الخصوصية) و`/delete-account` (طلب المسح من غير التطبيق، لـ Google Play). إيميل الدعم من `NEXT_PUBLIC_SUPPORT_EMAIL`.
 

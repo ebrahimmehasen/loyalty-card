@@ -12,6 +12,7 @@
     "emulators": "npm --prefix functions run build && firebase emulators:start --only auth,firestore,storage,functions --project demo-loyalty",
     "seed": "npm --prefix functions run seed",
     "make-admin": "node functions/scripts/make-admin.mjs",
+    "delete-customer": "npm --prefix functions run build && node functions/scripts/delete-customer.mjs",
     "deploy:backend": "firebase deploy --only firestore,storage,functions"
   },
   "devDependencies": {
