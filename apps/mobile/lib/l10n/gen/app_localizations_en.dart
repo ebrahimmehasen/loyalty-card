@@ -33,8 +33,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sendCode => 'Send code';
 
   @override
-  String get termsNote =>
-      'By continuing you agree to the Terms and Privacy Policy';
+  String get termsNote => 'By continuing you agree to the Privacy Policy';
 
   @override
   String get otpTitle => 'Enter the code';
@@ -624,4 +623,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nearbyMenu => 'Nearby notifications';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String get deleteAccount => 'Delete my account';
+
+  @override
+  String get deleteAccountTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountBody =>
+      'All your cards, stamps and unredeemed rewards, your photo and your details will be deleted. This can\'t be undone.';
+
+  @override
+  String get deleteAccountConfirm => 'Delete permanently';
+
+  @override
+  String get deleteAccountKeep => 'Keep it';
+
+  @override
+  String get deleteAccountDeleting => 'Deleting your account…';
+
+  @override
+  String get deleteAccountDone =>
+      'Your account was deleted. Hope to see you again 👋';
+
+  @override
+  String get deleteAccountOpenOrders =>
+      'You have an order in progress. Wait until you pick it up or cancel it, then delete your account.';
 }

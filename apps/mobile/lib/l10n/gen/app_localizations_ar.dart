@@ -32,7 +32,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sendCode => 'ابعت الكود';
 
   @override
-  String get termsNote => 'بالمتابعة، إنت موافق على الشروط وسياسة الخصوصية';
+  String get termsNote => 'بالمتابعة، إنت موافق على سياسة الخصوصية';
 
   @override
   String get otpTitle => 'اكتب الكود';
@@ -619,4 +619,33 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get nearbyMenu => 'إشعارات القرب';
+
+  @override
+  String get privacyPolicy => 'سياسة الخصوصية';
+
+  @override
+  String get deleteAccount => 'امسح حسابي';
+
+  @override
+  String get deleteAccountTitle => 'تمسح حسابك؟';
+
+  @override
+  String get deleteAccountBody =>
+      'هتتمسح كل كروتك وأختامك والمكافآت اللي لسه ماصرفتهاش، وصورتك وبياناتك. ده مالوش رجوع.';
+
+  @override
+  String get deleteAccountConfirm => 'امسح نهائياً';
+
+  @override
+  String get deleteAccountKeep => 'لأ، خليه';
+
+  @override
+  String get deleteAccountDeleting => 'بنمسح حسابك…';
+
+  @override
+  String get deleteAccountDone => 'اتمسح حسابك. نتمنى نشوفك تاني 👋';
+
+  @override
+  String get deleteAccountOpenOrders =>
+      'عندك طلب لسه شغال. استنى لما تستلمه أو الغيه، وبعدين امسح حسابك.';
 }

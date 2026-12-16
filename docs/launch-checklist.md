@@ -81,6 +81,7 @@ npm run make-admin -- --project <project-id> --email you@example.com --name "ا�
 2. `apps/mobile/ios/Flutter/Debug.xcconfig` و`Release.xcconfig` (`APP_LINK_HOST`).
 3. `apps/web/apphosting.yaml` (`NEXT_PUBLIC_APP_DOMAIN`).
 4. `apps/web/.env.example` (للتطوير بس).
+5. `apps/mobile/lib/core/env.dart` (`appDomain`: لينك سياسة الخصوصية جوه التطبيق).
 
 > بوسترات الـ QR بتتولّد من `NEXT_PUBLIC_APP_DOMAIN`. **اطبعها بعد** ما الدومين يتحط، وإلا الـ QR هيشاور على دومين غلط.
 
@@ -130,10 +131,13 @@ npx firebase ext:install firebase/firestore-send-email
 ```
 اختار collection اسمها `mail` وحط بيانات SMTP (Gmail App Password، أو SendGrid، أو Brevo). من غيرها التنبيهات بتظهر في لوحة الأدمن بس.
 
-## 9) متطلبات المتاجر — ⚠️ لسه ناقصة في الكود
+## 9) متطلبات المتاجر
 
-- ⬜ **مسح الحساب من جوه التطبيق:** Apple وGoogle بيرفضوا أي تطبيق بيعمل حسابات من غيره. وكمان Google Play بيطلب **لينك على الويب** لطلب المسح.
-- ⬜ **سياسة الخصوصية:** لينك عام إجباري في المتجرين. لازم يذكر رقم الموبايل، والصورة، واللوكيشن في الخلفية (إشعارات القرب)، والإشعارات.
+- ✅ **مسح الحساب من جوه التطبيق:** القايمة (⋮) ← "امسح حسابي" (Function `deleteAccount`). ولينك الويب اللي Google Play بيطلبه: `https://<الدومين>/delete-account`.
+- ✅ **سياسة الخصوصية:** `https://<الدومين>/privacy` (عربي وإنجليزي)، ولينكها في شاشة الدخول وفي قايمة التطبيق. حطها في Play Console وApp Store Connect.
+  - ⬜ **قبل الرفع:** غيّر `NEXT_PUBLIC_SUPPORT_EMAIL` (إيميل حقيقي بتتابعه، عليه بتيجي طلبات المسح) و`NEXT_PUBLIC_OPERATOR_NAME` (اسمك أو اسم شركتك) في `apps/web/apphosting.yaml`.
+  - ⬜ لو غيّرت حاجة في البيانات اللي التطبيق بيجمعها، حدّث `apps/web/src/app/privacy/page.tsx` وتاريخها.
+  - ⬜ طلبات المسح اللي بتيجي بالإيميل (لازم خلال 30 يوم): لسه مفيش أمر جاهز ليها. امسح من Firebase Console حساب الـ Auth و`users/{uid}` وكروته، أو اعمل أمر زي `make-admin` بينادي `deleteAccountLogic`.
 - ⬜ **أيقونة التطبيق:** لسه أيقونة Flutter الافتراضية.
 - ⬜ **Play Console ← Data safety** و**App Store ← Privacy nutrition labels**: البيانات اللي بنجمعها (الموبايل، الاسم، الصورة، اللوكيشن، سجل الزيارات).
 - ⬜ **تصريح Background location** في Play Console مع فيديو قصير (التفاصيل في [firebase-setup.md](firebase-setup.md)).

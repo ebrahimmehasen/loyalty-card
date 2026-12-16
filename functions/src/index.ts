@@ -14,6 +14,7 @@ export { createRedeemCode, redeemReward } from "./reward/redeem.js";
 export { createOrder } from "./order/createOrder.js";
 export { onOrderUpdated } from "./order/onOrderUpdated.js";
 export { onNearBranch } from "./nearby/onNearBranch.js";
+export { deleteAccount } from "./account/deleteAccount.js";
 export { onCampaignCreated, dispatchScheduledCampaigns, campaignOpened } from "./campaign/sendCampaign.js";
 export {
   adminCreateBrand,

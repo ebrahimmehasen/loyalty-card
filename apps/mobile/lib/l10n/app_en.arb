@@ -7,7 +7,7 @@
   "phoneHint": "010 0000 0000",
   "phoneInvalid": "Enter 11 digits starting with 010, 011, 012 or 015",
   "sendCode": "Send code",
-  "termsNote": "By continuing you agree to the Terms and Privacy Policy",
+  "termsNote": "By continuing you agree to the Privacy Policy",
   "otpTitle": "Enter the code",
   "otpSubtitle": "We sent a 6-digit code to",
   "verify": "Verify",
@@ -186,5 +186,14 @@
   "nearbyDeniedAlways": "We need \"Allow all the time\" to notify you when the app is closed. You can change it in Settings.",
   "nearbyOpenSettings": "Open settings",
   "nearbyUnsupported": "Nearby notifications are only available in the mobile app",
-  "nearbyMenu": "Nearby notifications"
+  "nearbyMenu": "Nearby notifications",
+  "privacyPolicy": "Privacy policy",
+  "deleteAccount": "Delete my account",
+  "deleteAccountTitle": "Delete your account?",
+  "deleteAccountBody": "All your cards, stamps and unredeemed rewards, your photo and your details will be deleted. This can't be undone.",
+  "deleteAccountConfirm": "Delete permanently",
+  "deleteAccountKeep": "Keep it",
+  "deleteAccountDeleting": "Deleting your account…",
+  "deleteAccountDone": "Your account was deleted. Hope to see you again 👋",
+  "deleteAccountOpenOrders": "You have an order in progress. Wait until you pick it up or cancel it, then delete your account."
 }

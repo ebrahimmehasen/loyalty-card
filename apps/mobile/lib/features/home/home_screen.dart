@@ -8,6 +8,7 @@ import '../../core/push_service.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.g.dart';
+import '../account/ui/delete_account.dart';
 import '../auth/data/auth_repository.dart';
 import '../auth/data/profile_repository.dart';
 import '../nearby/data/nearby_service.dart';
@@ -105,6 +106,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             onSelected: (v) {
               if (v == 'design') context.push('/debug/design');
               if (v == 'nearby') context.push('/nearby');
+              if (v == 'privacy') openPrivacyPolicy();
+              if (v == 'delete') confirmDeleteAccount(context, ref);
               if (v == 'signout') {
                 Future.wait([
                   ref.read(pushServiceProvider).unregister(),
@@ -115,7 +118,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             itemBuilder: (_) => [
               PopupMenuItem(value: 'nearby', child: Text(l.nearbyMenu)),
               if (kDebugMode) PopupMenuItem(value: 'design', child: Text(l.designSystem)),
+              PopupMenuItem(value: 'privacy', child: Text(l.privacyPolicy)),
               PopupMenuItem(value: 'signout', child: Text(l.signOut)),
+              const PopupMenuDivider(),
+              PopupMenuItem(
+                value: 'delete',
+                child: Text(l.deleteAccount, style: TextStyle(color: context.palette.danger)),
+              ),
             ],
           ),
         ],

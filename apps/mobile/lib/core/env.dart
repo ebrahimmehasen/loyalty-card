@@ -17,4 +17,10 @@ abstract final class Env {
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) return '10.0.2.2';
     return 'localhost';
   }
+
+  /// دومين الويب (صفحة الـ QR وسياسة الخصوصية). لازم يطابق appLinkHost/APP_LINK_HOST.
+  /// غيّره هنا أو بـ --dart-define=APP_DOMAIN=your.domain
+  static const String appDomain = String.fromEnvironment('APP_DOMAIN', defaultValue: 'loyalty.example.com');
+
+  static Uri get privacyUrl => Uri.https(appDomain, '/privacy');
 }

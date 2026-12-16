@@ -233,6 +233,20 @@ Indexes: `campaigns (scope, brandId, createdAt)` للسجل، و`campaigns (bran
 القواعد على القوالب: لو موجودة لازم الـ 3 (`normal, nearReward, winback`) وكل واحد `{title ≤ 65, body ≤ 180}` ومش فاضيين.
 Index: `orders (uid, brandId, createdAt)` لفحص "طلب النهارده".
 
+### مسح الحساب — `deleteAccount` (Callable، العميل بس)
+
+شرط Apple وGoogle Play. الكود في `functions/src/account/deleteAccount.ts`، والزرار في التطبيق `features/account`.
+
+- **بيتمسح:** `users/{uid}`، كل `cards` بتاعته، `redeemCodes`، `notificationLog`، الملفات تحت `users/{uid}/` في Storage، وحساب الـ Auth.
+- **بيتشال منه البيانات الشخصية ومش بيتمسح** (عشان أرقام البراند ماتتغيرش):
+  - `orders`: `uid = "deleted"`، `customerName = "عميل محذوف"`، ومن غير موبايل ولا صورة.
+  - `stampEvents`: `uid = cardId = "deleted"` ومن غير `location`.
+- `campaigns/{id}/opens/{uid}` بيفضل (مفيهوش غير وقت الفتح).
+- **أخطاء** (`details.code`): `STAFF_ACCOUNT` (حسابات الموظفين بتتقفل من الأدمن)، `OPEN_ORDERS` (عنده طلب pending/accepted/ready).
+- لو اتنادت تاني بعد ما الحساب اتمسح من الـ Auth مابتقعش.
+
+الصفحات العامة على الويب: `/privacy` (سياسة الخصوصية) و`/delete-account` (طلب المسح من غير التطبيق، لـ Google Play). إيميل الدعم من `NEXT_PUBLIC_SUPPORT_EMAIL`.
+
 ---
 
 ## Storage

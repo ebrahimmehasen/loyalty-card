@@ -7,6 +7,7 @@ import '../../../core/phone.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../../theme/app_theme.dart';
 import '../../../theme/tokens.g.dart';
+import '../../account/ui/delete_account.dart' show openPrivacyPolicy;
 import '../auth_errors.dart';
 import '../data/auth_repository.dart';
 import 'auth_scaffold.dart';
@@ -62,10 +63,14 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
       title: l.phoneTitle,
       subtitle: l.phoneSubtitle,
       primaryAction: PrimaryButton(label: l.sendCode, loading: _loading, onPressed: _submit),
-      footer: Text(
-        l.termsNote,
-        textAlign: TextAlign.center,
-        style: text.bodySmall?.copyWith(color: p.muted),
+      footer: TextButton(
+        onPressed: openPrivacyPolicy,
+        style: TextButton.styleFrom(foregroundColor: p.muted, textStyle: text.bodySmall),
+        child: Text(
+          l.termsNote,
+          textAlign: TextAlign.center,
+          style: const TextStyle(decoration: TextDecoration.underline),
+        ),
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

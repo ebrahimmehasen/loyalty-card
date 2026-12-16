@@ -143,7 +143,7 @@ abstract class AppLocalizations {
   /// No description provided for @termsNote.
   ///
   /// In ar, this message translates to:
-  /// **'بالمتابعة، إنت موافق على الشروط وسياسة الخصوصية'**
+  /// **'بالمتابعة، إنت موافق على سياسة الخصوصية'**
   String get termsNote;
 
   /// No description provided for @otpTitle.
@@ -1159,6 +1159,60 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إشعارات القرب'**
   String get nearbyMenu;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In ar, this message translates to:
+  /// **'سياسة الخصوصية'**
+  String get privacyPolicy;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح حسابي'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمسح حسابك؟'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هتتمسح كل كروتك وأختامك والمكافآت اللي لسه ماصرفتهاش، وصورتك وبياناتك. ده مالوش رجوع.'**
+  String get deleteAccountBody;
+
+  /// No description provided for @deleteAccountConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح نهائياً'**
+  String get deleteAccountConfirm;
+
+  /// No description provided for @deleteAccountKeep.
+  ///
+  /// In ar, this message translates to:
+  /// **'لأ، خليه'**
+  String get deleteAccountKeep;
+
+  /// No description provided for @deleteAccountDeleting.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنمسح حسابك…'**
+  String get deleteAccountDeleting;
+
+  /// No description provided for @deleteAccountDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتمسح حسابك. نتمنى نشوفك تاني 👋'**
+  String get deleteAccountDone;
+
+  /// No description provided for @deleteAccountOpenOrders.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندك طلب لسه شغال. استنى لما تستلمه أو الغيه، وبعدين امسح حسابك.'**
+  String get deleteAccountOpenOrders;
 }
 
 class _AppLocalizationsDelegate

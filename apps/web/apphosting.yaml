@@ -24,6 +24,14 @@ env:
     value: https://apps.apple.com/
     availability: [BUILD, RUNTIME]
 
+  # سياسة الخصوصية وصفحة مسح الحساب (المتاجر بتطلبهم)
+  - variable: NEXT_PUBLIC_OPERATOR_NAME
+    value: Loyalty Card
+    availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_SUPPORT_EMAIL
+    value: support@example.com
+    availability: [BUILD, RUNTIME]
+
   # App Links (Android): بصمة SHA-256 من Play Console → App integrity → App signing
   - variable: ANDROID_PACKAGE
     value: com.loyaltycard.loyalty_card

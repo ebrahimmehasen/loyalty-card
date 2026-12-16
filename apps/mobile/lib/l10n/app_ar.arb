@@ -7,7 +7,7 @@
   "phoneHint": "010 0000 0000",
   "phoneInvalid": "الرقم لازم يكون 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015",
   "sendCode": "ابعت الكود",
-  "termsNote": "بالمتابعة، إنت موافق على الشروط وسياسة الخصوصية",
+  "termsNote": "بالمتابعة، إنت موافق على سياسة الخصوصية",
   "otpTitle": "اكتب الكود",
   "otpSubtitle": "بعتنا كود من 6 أرقام على الرقم",
   "verify": "تأكيد",
@@ -362,5 +362,14 @@
   "nearbyDeniedAlways": "محتاجين «السماح دايماً» عشان الإشعار يوصلك والتطبيق مقفول. تقدر تغيّرها من الإعدادات.",
   "nearbyOpenSettings": "افتح الإعدادات",
   "nearbyUnsupported": "إشعارات القرب متاحة على تطبيق الموبايل بس",
-  "nearbyMenu": "إشعارات القرب"
+  "nearbyMenu": "إشعارات القرب",
+  "privacyPolicy": "سياسة الخصوصية",
+  "deleteAccount": "امسح حسابي",
+  "deleteAccountTitle": "تمسح حسابك؟",
+  "deleteAccountBody": "هتتمسح كل كروتك وأختامك والمكافآت اللي لسه ماصرفتهاش، وصورتك وبياناتك. ده مالوش رجوع.",
+  "deleteAccountConfirm": "امسح نهائياً",
+  "deleteAccountKeep": "لأ، خليه",
+  "deleteAccountDeleting": "بنمسح حسابك…",
+  "deleteAccountDone": "اتمسح حسابك. نتمنى نشوفك تاني 👋",
+  "deleteAccountOpenOrders": "عندك طلب لسه شغال. استنى لما تستلمه أو الغيه، وبعدين امسح حسابك."
 }
