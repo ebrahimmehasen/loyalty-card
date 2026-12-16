@@ -51,6 +51,8 @@ export interface Branch {
   radiusMeters: number;
   openingHours: OpeningHours;
   isActive: boolean;
+  /** الفرع اتوقف أوتوماتيك عشان الاشتراك خلص (بيرجع شغال لما الدفعة تتسجّل) */
+  suspendedForSubscription?: boolean;
 }
 
 export interface BranchPrivate {
@@ -66,6 +68,30 @@ export interface BranchPrivate {
   };
 }
 
+/** branchPrivate/{branchId}/payments/{id} — Functions بس (adminRecordPayment) */
+export interface Payment {
+  amount: number; // جنيه
+  months: number;
+  periodStart: Timestamp;
+  periodEnd: Timestamp;
+  note: string;
+  recordedBy: string;
+  createdAt: Timestamp;
+}
+
+/** adminAlerts/{id} — تنبيهات الاشتراكات (subscriptionsDaily) */
+export interface AdminAlert {
+  type: "expiring" | "suspended";
+  branchId: string;
+  brandId: string;
+  branchName: string;
+  brandName: string;
+  daysLeft?: number;
+  endDate: Timestamp;
+  resolved: boolean;
+  createdAt: Timestamp;
+}
+
 export interface UserProfile {
   name: string;
   phone?: string;
@@ -73,6 +99,7 @@ export interface UserProfile {
   photoUrl?: string;
   role: Role;
   brandIds?: string[];
+  branchIds?: string[];
   fcmTokens: string[];
   notificationsOptIn: boolean;
   createdAt: Timestamp;
@@ -165,8 +192,8 @@ export interface Campaign {
   segment: { type: "all" | "inactive" | "nearReward"; days?: number };
   scheduledAt?: Timestamp;
   sentAt?: Timestamp;
-  /** بيتكتب من onCampaignCreated بس */
-  status?: "sent" | "failed";
+  /** scheduled: الأدمن (بيتبعت لما scheduledAt ييجي). sent/failed: بيتكتب من الـ Functions بس */
+  status?: "scheduled" | "sent" | "failed";
   error?: "INVALID" | "DAILY_LIMIT" | "BRAND_NOT_FOUND";
   /** targeted: اللي في الشريحة وموافقين على الإشعارات وعندهم جهاز */
   stats?: { sent: number; opened: number; targeted?: number };

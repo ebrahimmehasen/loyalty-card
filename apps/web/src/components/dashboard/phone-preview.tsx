@@ -7,8 +7,12 @@ import { BrandLogo } from "./brand-logo";
 type Os = "ios" | "android";
 
 /** شكل إشعار حقيقي على شاشة القفل (iOS أو Android) بلون البراند */
-export function PhonePreview({ title, body, brandName, logo }: { title: string; body: string; brandName: string; logo?: string }) {
+export function PhonePreview({ title, body, brandName, logo, image }: { title: string; body: string; brandName: string; logo?: string; image?: string }) {
   const [os, setOs] = useState<Os>("ios");
+  const picture = image ? (
+    // eslint-disable-next-line @next/next/no-img-element -- معاينة صورة الإعلان
+    <img src={image} alt="" className="mt-2 aspect-[2/1] w-full rounded-xl object-cover" />
+  ) : null;
   const icon = (
     <span className="grid size-full place-items-center overflow-hidden bg-primary text-on-primary">
       <BrandLogo src={logo} />
@@ -54,6 +58,7 @@ export function PhonePreview({ title, body, brandName, logo }: { title: string; 
                       <span className="shrink-0 text-[11px] text-black/50">دلوقتي</span>
                     </div>
                     <p className="mt-0.5 line-clamp-4 text-[13px] leading-snug">{body}</p>
+                    {picture}
                   </div>
                 </div>
               </div>
@@ -69,6 +74,7 @@ export function PhonePreview({ title, body, brandName, logo }: { title: string; 
                 </div>
                 <div className="mt-1.5 text-[14px] font-semibold">{title}</div>
                 <p className="mt-0.5 line-clamp-4 text-[13px] leading-snug text-black/75">{body}</p>
+                {picture}
               </div>
             )}
           </div>

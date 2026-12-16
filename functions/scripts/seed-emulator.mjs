@@ -33,15 +33,18 @@ const brands = {
     theme: { primaryColor: "#1F6F5C", accentColor: "#F4D35E", cardBackground: "#1F6F5C", stampIcon: "star" },
     reward: { stampsRequired: 8, rewardTitle: "حلوى مجانية" },
     notificationTemplates: templates,
-    ownerId: "demo-owner-2",
+    ownerId: "demo-owner-mint",
     createdAt: Timestamp.now(),
   },
 };
 
+// حالات اشتراك مختلفة عشان لوحة الأدمن (برومبت 9): وسط البلد سنة، الزمالك فاضله 3 أيام،
+// المعادي خلص من 10 أيام وفترة السماح 3 (أول فحص يومي هيوقفه).
+const DAY = 24 * 60 * 60 * 1000;
 const branches = [
-  { id: "demo-downtown", brandId: "demo-bunn", name: "وسط البلد", address: "شارع طلعت حرب، القاهرة", lat: 30.0444, lng: 31.2357, token: "demo-downtown" },
-  { id: "demo-zamalek", brandId: "demo-bunn", name: "الزمالك", address: "شارع 26 يوليو، الزمالك", lat: 30.0626, lng: 31.2197, token: "demo-zamalek" },
-  { id: "demo-mint-maadi", brandId: "demo-mint", name: "المعادي", address: "شارع 9، المعادي", lat: 29.9602, lng: 31.2569, token: "demo-mint-maadi" },
+  { id: "demo-downtown", brandId: "demo-bunn", name: "وسط البلد", address: "شارع طلعت حرب، القاهرة", lat: 30.0444, lng: 31.2357, token: "demo-downtown", endIn: year, grace: 7 },
+  { id: "demo-zamalek", brandId: "demo-bunn", name: "الزمالك", address: "شارع 26 يوليو، الزمالك", lat: 30.0626, lng: 31.2197, token: "demo-zamalek", endIn: 3 * DAY, grace: 7 },
+  { id: "demo-mint-maadi", brandId: "demo-mint", name: "المعادي", address: "شارع 9، المعادي", lat: 29.9602, lng: 31.2569, token: "demo-mint-maadi", endIn: -10 * DAY, grace: 3 },
 ];
 
 const week = (open, close) => Object.fromEntries(["sat", "sun", "mon", "tue", "wed", "thu", "fri"].map((d) => [d, { open, close }]));
@@ -57,8 +60,25 @@ for (const b of branches) {
   });
   batch.set(db.doc(`branchPrivate/${b.id}`), {
     brandId: b.brandId, qrToken: b.token,
-    subscription: { plan: "basic", paid: true, startDate: Timestamp.now(), endDate: Timestamp.fromMillis(Date.now() + year), graceDays: 7 },
+    subscription: {
+      plan: "basic", paid: b.endIn > 0, startDate: Timestamp.fromMillis(Date.now() - 30 * DAY),
+      endDate: Timestamp.fromMillis(Date.now() + b.endIn), graceDays: b.grace,
+      lastPaymentAt: Timestamp.fromMillis(Date.now() - 30 * DAY),
+    },
   });
+  // سجل مدفوعات
+  batch.set(db.doc(`branchPrivate/${b.id}/payments/demo-first`), {
+    amount: 1500, months: 3, note: "أول اشتراك", recordedBy: "demo-admin",
+    periodStart: Timestamp.fromMillis(Date.now() - 120 * DAY), periodEnd: Timestamp.fromMillis(Date.now() - 30 * DAY),
+    createdAt: Timestamp.fromMillis(Date.now() - 120 * DAY),
+  });
+  if (b.id === "demo-downtown") {
+    batch.set(db.doc(`branchPrivate/${b.id}/payments/demo-renewal`), {
+      amount: 5000, months: 12, note: "تجديد سنوي — تحويل بنكي", recordedBy: "demo-admin",
+      periodStart: Timestamp.fromMillis(Date.now() - 30 * DAY), periodEnd: Timestamp.fromMillis(Date.now() + year),
+      createdAt: Timestamp.fromMillis(Date.now() - 30 * DAY),
+    });
+  }
 }
 await batch.commit();
 console.log("✓ seeded", Object.keys(brands).length, "brands,", branches.length, "branches");
@@ -116,7 +136,6 @@ for (const b of branches) console.log(`  /s/${b.token}  → ${b.name} (${b.lat},
 // ---------------------------------------------------------------------------
 // عملاء وزيارات وطلبات تجريبية لكافيه البُن (للوحة الفرع: الأرقام والرسم والجداول)
 // ---------------------------------------------------------------------------
-const DAY = 24 * 60 * 60 * 1000;
 const now = Date.now();
 let seedRand = 7;
 const rand = () => ((seedRand = (seedRand * 16807) % 2147483647) / 2147483647);
@@ -210,6 +229,7 @@ export const DEMO_STAFF_PASSWORD = "demo-pass-123";
 const staff = [
   { uid: "demo-owner-bunn", email: "owner@bunn.demo.test", name: "صاحب كافيه البُن", claims: { role: "brand_owner", brandIds: ["demo-bunn"] } },
   { uid: "demo-mgr-downtown", email: "downtown@bunn.demo.test", name: "مدير وسط البلد", claims: { role: "branch_manager", brandIds: ["demo-bunn"], branchIds: ["demo-downtown"] } },
+  { uid: "demo-owner-mint", email: "owner@mint.demo.test", name: "صاحب نعناع", claims: { role: "brand_owner", brandIds: ["demo-mint"] } },
   { uid: "demo-admin", email: "admin@demo.test", name: "Super Admin", claims: { role: "super_admin" } },
 ];
 try {
@@ -219,6 +239,7 @@ try {
     await auth.setCustomUserClaims(s.uid, s.claims);
     await db.doc(`users/${s.uid}`).set({
       name: s.name, email: s.email, role: s.claims.role, brandIds: s.claims.brandIds ?? [],
+      ...(s.claims.branchIds ? { branchIds: s.claims.branchIds } : {}),
       fcmTokens: [], notificationsOptIn: false, createdAt: Timestamp.now(),
     });
   }

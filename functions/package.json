@@ -11,7 +11,7 @@
     "serve": "npm run build && firebase emulators:start --only functions",
     "deploy": "firebase deploy --only functions",
     "logs": "firebase functions:log",
-    "test": "firebase emulators:exec --only firestore --project demo-loyalty \"vitest run\"",
+    "test": "firebase emulators:exec --only firestore,auth --project demo-loyalty \"vitest run\"",
     "seed": "node scripts/seed-emulator.mjs"
   },
   "dependencies": {

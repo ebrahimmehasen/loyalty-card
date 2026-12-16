@@ -18,6 +18,7 @@ import {
 import { firebaseClient } from "@/lib/firebase-client";
 import type { BrandTheme } from "@/lib/brand-theme";
 import type { NotificationTemplates } from "@/lib/notification-templates";
+import type { Subscription } from "@/lib/subscription";
 
 // ---------------------------------------------------------------------------
 // الأنواع (نفس functions/src/models.ts)
@@ -30,6 +31,7 @@ export interface BrandDoc {
   theme: BrandTheme;
   reward: { stampsRequired: number; rewardTitle: string };
   notificationTemplates?: NotificationTemplates;
+  ownerId?: string;
 }
 
 export interface BranchDoc {
@@ -40,6 +42,8 @@ export interface BranchDoc {
   location: GeoPoint;
   radiusMeters: number;
   isActive: boolean;
+  /** اتوقف أوتوماتيك عشان الاشتراك خلص */
+  suspendedForSubscription?: boolean;
 }
 
 export type OrderStatus = "pending" | "accepted" | "ready" | "completed" | "cancelled";
@@ -125,6 +129,7 @@ export interface MenuItemDoc {
 export interface BranchPrivateDoc {
   brandId: string;
   qrToken: string;
+  subscription?: Subscription;
 }
 
 // ---------------------------------------------------------------------------
@@ -134,7 +139,7 @@ export interface BranchPrivateDoc {
 export type Live<T> = { data: T; loading: boolean; error: string | null };
 
 /** بيرجع loading لحد أول snapshot لنفس المفتاح (من غير setState جوه الـ effect) */
-function useLive<T>(key: string | null, subscribe: (set: (v: T) => void, fail: (e: Error) => void) => () => void, initial: T): Live<T> {
+export function useLive<T>(key: string | null, subscribe: (set: (v: T) => void, fail: (e: Error) => void) => () => void, initial: T): Live<T> {
   const [state, setState] = useState<{ key: string | null; data: T; error: string | null }>({ key: null, data: initial, error: null });
   useEffect(() => {
     if (key === null) return;
@@ -148,13 +153,13 @@ function useLive<T>(key: string | null, subscribe: (set: (v: T) => void, fail: (
   return { data: fresh ? state.data : initial, loading: key !== null && !fresh, error: fresh ? state.error : null };
 }
 
-const db = () => firebaseClient().db;
+export const db = () => firebaseClient().db;
 
-function liveQuery<T>(q: Query<DocumentData>, map: (id: string, d: DocumentData) => T) {
+export function liveQuery<T>(q: Query<DocumentData>, map: (id: string, d: DocumentData) => T) {
   return (set: (v: T[]) => void, fail: (e: Error) => void) =>
     onSnapshot(q, (s) => set(s.docs.map((d) => map(d.id, d.data()))), fail);
 }
-const as = <T,>(id: string, d: DocumentData) => ({ id, ...d }) as T;
+export const as = <T,>(id: string, d: DocumentData) => ({ id, ...d }) as T;
 
 const EMPTY: never[] = [];
 
@@ -262,11 +267,11 @@ export function useNewCustomers(brandId: string, branchId: string | null, since:
 
 /** كل عملاء البراند (الأحدث تسجيلاً الأول) */
 export const CUSTOMERS_LIMIT = 2000;
-export function useBrandCards(brandId: string) {
+export function useBrandCards(brandId: string | null) {
   return useLive<CardDoc[]>(
     brandId,
     liveQuery(
-      query(collection(db(), "cards"), where("brandId", "==", brandId), orderBy("joinedAt", "desc"), limit(CUSTOMERS_LIMIT)),
+      query(collection(db(), "cards"), where("brandId", "==", brandId ?? ""), orderBy("joinedAt", "desc"), limit(CUSTOMERS_LIMIT)),
       as<CardDoc>,
     ),
     EMPTY,

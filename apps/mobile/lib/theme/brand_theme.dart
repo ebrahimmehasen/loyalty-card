@@ -30,6 +30,7 @@ class BrandTheme extends ThemeExtension<BrandTheme> {
     required this.onCard,
     required this.stampIcon,
     this.cardImageUrl,
+    this.stampIconUrl,
     this.logoUrl,
   });
 
@@ -41,6 +42,9 @@ class BrandTheme extends ThemeExtension<BrandTheme> {
   final Color onCard;
   final StampIcon stampIcon;
   final String? cardImageUrl;
+
+  /// صورة الختم لما stampIcon = custom (بيرفعها الأدمن)
+  final String? stampIconUrl;
   final String? logoUrl;
 
   /// يبني الثيم من ألوان البراند، ويحسب ألوان النص لوحده.
@@ -50,6 +54,7 @@ class BrandTheme extends ThemeExtension<BrandTheme> {
     Color? cardColor,
     String? cardImageUrl,
     StampIcon stampIcon = StampIcon.cup,
+    String? stampIconUrl,
     String? logoUrl,
   }) {
     final card = cardColor ?? primary;
@@ -62,6 +67,7 @@ class BrandTheme extends ThemeExtension<BrandTheme> {
       onCard: readableTextOn(card),
       stampIcon: stampIcon,
       cardImageUrl: cardImageUrl,
+      stampIconUrl: stampIcon == StampIcon.custom ? stampIconUrl : null,
       logoUrl: logoUrl,
     );
   }
@@ -78,6 +84,7 @@ class BrandTheme extends ThemeExtension<BrandTheme> {
       cardColor: bgIsColor ? ColorUtils.fromHex(bg) : primary,
       cardImageUrl: bgIsColor ? null : bg,
       stampIcon: StampIconX.parse(m['stampIcon'] as String?),
+      stampIconUrl: m['stampIconUrl'] as String?,
       // "" في الداتا = مفيش لوجو
       logoUrl: logoUrl == null || logoUrl.isEmpty ? null : logoUrl,
     );
@@ -97,6 +104,7 @@ class BrandTheme extends ThemeExtension<BrandTheme> {
     Color? cardColor,
     StampIcon? stampIcon,
     String? cardImageUrl,
+    String? stampIconUrl,
     String? logoUrl,
   }) =>
       BrandTheme.fromColors(
@@ -105,6 +113,7 @@ class BrandTheme extends ThemeExtension<BrandTheme> {
         cardColor: cardColor ?? this.cardColor,
         stampIcon: stampIcon ?? this.stampIcon,
         cardImageUrl: cardImageUrl ?? this.cardImageUrl,
+        stampIconUrl: stampIconUrl ?? this.stampIconUrl,
         logoUrl: logoUrl ?? this.logoUrl,
       );
 
@@ -120,6 +129,7 @@ class BrandTheme extends ThemeExtension<BrandTheme> {
       onCard: Color.lerp(onCard, other.onCard, t)!,
       stampIcon: t < 0.5 ? stampIcon : other.stampIcon,
       cardImageUrl: t < 0.5 ? cardImageUrl : other.cardImageUrl,
+      stampIconUrl: t < 0.5 ? stampIconUrl : other.stampIconUrl,
       logoUrl: t < 0.5 ? logoUrl : other.logoUrl,
     );
   }
@@ -128,4 +138,19 @@ class BrandTheme extends ThemeExtension<BrandTheme> {
 extension BrandThemeContext on BuildContext {
   BrandTheme get brand =>
       Theme.of(this).extension<BrandTheme>() ?? BrandTheme.platformDefault(Theme.of(this).brightness);
+}
+
+/// الختم نفسه: صورة البراند لو custom، غير كده أيقونة. (نفس Glyph في الويب)
+class StampGlyph extends StatelessWidget {
+  const StampGlyph({super.key, required this.size});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final b = context.brand;
+    final icon = Icon(b.stampIcon.icon, size: size, color: b.onAccent);
+    final url = b.stampIconUrl;
+    if (url == null) return icon;
+    return Image.network(url, width: size, height: size, fit: BoxFit.contain, errorBuilder: (_, _, _) => icon);
+  }
 }

@@ -3,6 +3,15 @@ import { cn } from "@/lib/cn";
 
 const ICONS: Record<StampIcon, string> = { cup: "☕", donut: "🍩", star: "★", custom: "●" };
 
+/** الختم: صورة البراند لو "custom"، غير كده أيقونة */
+function Glyph({ theme }: { theme: BrandTheme }) {
+  if (theme.stampIcon === "custom" && theme.stampIconUrl) {
+    // eslint-disable-next-line @next/next/no-img-element -- أيقونة الختم من Storage
+    return <img src={theme.stampIconUrl} alt="" className="size-3/5 object-contain" />;
+  }
+  return <>{ICONS[theme.stampIcon]}</>;
+}
+
 /** شكل مبدئي لكارت الأختام (للمعاينة في صفحة التصميم). */
 export function StampCardPreview({
   theme,
@@ -27,8 +36,13 @@ export function StampCardPreview({
       <div className="relative flex h-full flex-col justify-between">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="grid size-11 place-items-center rounded-full bg-accent text-xl text-on-accent shadow-soft-sm">
-              {ICONS[theme.stampIcon]}
+            <div className="grid size-11 place-items-center overflow-hidden rounded-full bg-accent text-xl text-on-accent shadow-soft-sm">
+              {theme.logoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element -- لوجو البراند
+                <img src={theme.logoUrl} alt="" className="size-full object-cover" />
+              ) : (
+                <Glyph theme={theme} />
+              )}
             </div>
             <div>
               <p className="text-lg font-bold leading-tight">{brandName}</p>
@@ -51,7 +65,7 @@ export function StampCardPreview({
                   filled ? "bg-accent text-on-accent shadow-soft-sm" : "border-2 border-dashed border-current opacity-40"
                 )}
               >
-                {filled ? ICONS[theme.stampIcon] : ""}
+                {filled ? <Glyph theme={theme} /> : ""}
               </div>
             );
           })}

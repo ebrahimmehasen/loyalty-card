@@ -116,7 +116,7 @@ class StampCardPreview extends StatelessWidget {
                             color: filled ? b.accent : Colors.transparent,
                             border: filled ? null : Border.all(color: b.onCard.withValues(alpha: 0.4), width: 2),
                           ),
-                          child: filled ? Icon(b.stampIcon.icon, size: dot * 0.55, color: b.onAccent) : null,
+                          child: filled ? Center(child: StampGlyph(size: dot * 0.55)) : null,
                         );
                         return SizedBox(
                           width: cell,
@@ -189,7 +189,7 @@ class _BrandLogo extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(shape: BoxShape.circle, color: b.accent),
       child: b.logoUrl == null
-          ? Icon(b.stampIcon.icon, color: b.onAccent, size: size * 0.55)
+          ? Center(child: StampGlyph(size: size * 0.55))
           : Image.network(
               b.logoUrl!,
               fit: BoxFit.cover,
@@ -253,7 +253,7 @@ class _LandingStamp extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child: Icon(b.stampIcon.icon, size: size * 0.55, color: b.onAccent),
+                    child: Center(child: StampGlyph(size: size * 0.55)),
                   ),
                 ),
               ),

@@ -6,8 +6,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../features/auth/data/auth_repository.dart';
+import 'firebase_init.dart';
 import '../l10n/gen/app_localizations.dart';
 
 /// أقصى عدد أجهزة لكل عميل (نفس validTokens في firestore.rules)
@@ -110,8 +112,7 @@ class PushService {
       if (d['type'] == 'order' && d['orderId'] is String) router.push('/orders/${d['orderId']}');
       // إشعار القرب: يفتح منيو الفرع ده على طول
       if (d['type'] == 'nearby' && d['branchId'] is String) router.push('/order/${d['branchId']}');
-      // عرض من البراند (لوحة الفرع): يفتح كارت البراند ده
-      if (d['type'] == 'campaign' && d['cardId'] is String) router.push('/card/${d['cardId']}');
+      if (d['type'] == 'campaign') _openCampaign(router, d);
     }
 
     _subs
@@ -134,6 +135,25 @@ class PushService {
     _fcm.getInitialMessage().then((m) {
       if (m != null) open(m);
     });
+  }
+}
+
+/// إعلان أو عرض: بيتحسب "اتفتح" في الإحصائيات، وبعدين يفتح الرابط أو كارت البراند
+void _openCampaign(GoRouter router, Map<String, dynamic> d) {
+  final id = d['campaignId'];
+  if (id is String && id.isNotEmpty) {
+    unawaited(appFunctions().httpsCallable('campaignOpened').call<Object?>({'campaignId': id}).then(
+          (_) {},
+          onError: (Object e) => debugPrint('push: campaignOpened failed $e'),
+        ));
+  }
+  final link = d['link'];
+  if (link is String && link.startsWith('/')) {
+    router.push(link);
+  } else if (link is String && link.startsWith('https://')) {
+    launchUrl(Uri.parse(link), mode: LaunchMode.externalApplication);
+  } else if (d['cardId'] is String) {
+    router.push('/card/${d['cardId']}');
   }
 }
 

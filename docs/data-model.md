@@ -60,6 +60,37 @@
 
 قراءة: super_admin، brand_owner للبراند، branch_manager لفرعه (عشان يحمّل الـ QR). كتابة: super_admin بس (وتجديد الـ QR من Function).
 
+`subscription.graceDays`: أيام السماح بعد ما الاشتراك يخلص قبل ما الفرع يتوقف (الأدمن بيحددها، الافتراضي 3). `paid`: آخر فترة اتدفعت؟
+
+#### `branchPrivate/{branchId}/payments/{id}` — برومبت 9
+`amount (جنيه), months, periodStart, periodEnd, note, recordedBy, createdAt` — سجل المدفوعات. قراءة: super_admin وصاحب البراند. كتابة: `adminRecordPayment` / `adminCreateBranch` بس.
+
+#### الاشتراكات (`subscriptionsDaily`) — برومبت 9
+Cloud Scheduler كل يوم 9 الصبح بتوقيت القاهرة (`functions/src/admin/subscriptions.ts`):
+- فاضل **7 أو 3 أيام أو يوم** ومتدفعش للفترة الجاية ← تنبيه في `adminAlerts` + إيميل لصاحب البراند في `mail`. الـ ID فيه تاريخ النهاية وعدد الأيام، فالتنبيه مايتكررش لو الـ Scheduler اشتغل مرتين.
+- خلص ← `paid: false`.
+- خلص وعدّت فترة السماح ← الفرع `isActive: false, suspendedForSubscription: true` (الـ Scan بيرجّع `BRANCH_INACTIVE`) + تنبيه وإيميل.
+- `adminRecordPayment` بيمدّ الاشتراك من آخر تاريخ نهاية (أو من النهارده لو خلص)، ويقفل التنبيهات المفتوحة، ويرجّع الفرع يشتغل **لو كان متوقف بسبب الاشتراك بس** (الفرع اللي الأدمن وقّفه بإيده بيفضل متوقف).
+
+نفس حسابات الأيام (`cairoDaysBetween`, `subscriptionState`) في `apps/web/src/lib/subscription.ts` — لازم يفضلوا متطابقين.
+
+### `adminAlerts/{id}` — برومبت 9
+`type (expiring|suspended), branchId, brandId, branchName, brandName, endDate, daysLeft?, resolved, resolvedAt?, createdAt` — Functions بس بتعمل. super_admin يقرأ ويعلّم `resolved` (وبس).
+
+### `mail/{id}` — برومبت 9
+بصيغة إضافة **Trigger Email** (`to, message {subject, text, html}`). Functions بس، ومحدش يقرأه من التطبيق أو اللوحة.
+
+### أوامر الأدمن (Callables، super_admin بس) — برومبت 9
+| Function | بيعمل إيه |
+|---|---|
+| `adminCreateBrand` | براند جديد (ثيم من لونين، المكافأة، القوالب الافتراضية) + حساب صاحبه |
+| `adminSetBrandOwner` | يغيّر صاحب البراند (ولو الإيميل عنده حساب صاحب براند، البراند بيتضافله) |
+| `adminCreateBranch` | فرع + `branchPrivate` (qrToken واشتراك) + أول دفعة لو فيه مبلغ + مدير اختياري |
+| `adminAddManager` | مدير لفرع |
+| `adminRecordPayment` | دفعة وتمديد (شوف فوق) |
+
+حسابات الموظفين بتتعمل بالإيميل، والرد فيه **لينك تعيين الباسورد** (الأدمن بيبعته). لو الإيميل عنده حساب بدور مختلف ← `ROLE_CONFLICT`. الأخطاء في `details.code`.
+
 ### `users/{uid}`
 | Field | Type | ملاحظات |
 |---|---|---|
@@ -161,7 +192,7 @@
 إشعارات الطلبات معاملات (transactional): بتوصل لأي حد طلب، وإذن الإشعارات بيتطلب بعد أول طلب. `notificationsOptIn` للعروض وإشعارات القرب بس.
 
 ### `campaigns/{id}`
-`scope (global|brand), brandId?, title, body, image?, link?, segment {type: all|inactive|nearReward, days?}, scheduledAt?, status? (sent|failed), error?, sentAt?, stats {sent, opened, targeted?}, createdBy, createdAt`
+`scope (global|brand), brandId?, title, body, image?, link?, segment {type: all|inactive|nearReward, days?}, scheduledAt?, status? (scheduled|sent|failed), error?, sentAt?, stats {sent, opened, targeted?}, createdBy, createdAt`
 
 قراءة/إنشاء: super_admin أي حاجة، موظفين البراند لـ `scope = brand` بتاع براندهم. `status` و`sentAt` و`stats` بتتكتب من Function بس.
 
@@ -175,6 +206,12 @@
 
 الشرايح: `all` كل اللي عنده كارت؛ `inactive` آخر ختم (أو التسجيل) من `days` يوم أو أكتر (الافتراضي 14)؛ `nearReward` فاضله 1–3 أختام. نفس المنطق في `functions/src/campaign/sendCampaign.ts` و`apps/web/src/lib/segments.ts` (اللوحة بتعرض عدد الشريحة قبل الإرسال).
 Indexes: `campaigns (scope, brandId, createdAt)` للسجل، و`campaigns (brandId, sentAt)` لحد اليوم.
+
+#### إعلانات الأدمن (`scope: "global"`) — برومبت 9
+- **الجمهور:** من غير `brandId` ← كل العملاء (`users` بـ `role: customer` و`notificationsOptIn`)، والشريحة لازم `all`. مع `brandId` ← عملاء البراند بالشريحة.
+- مفيش حد يومي (الحد للبراند بس). `image` لازم HTTPS (أو Storage Emulator وإحنا على الـ Emulator)، و`link` مسار جوه التطبيق (`/order`) أو HTTPS.
+- **مجدول:** `status: "scheduled"` + `scheduledAt` ← الـ Trigger بيسيبه، و`dispatchScheduledCampaigns` (كل 5 دقايق) بيبعت اللي ميعاده جه. الأدمن يلغيه بالمسح قبل ما يتبعت.
+- **اتفتح:** التطبيق بينادي `campaignOpened {campaignId}` لما العميل يدوس على الإشعار. بيتحسب مرة واحدة لكل عميل (`campaigns/{id}/opens/{uid}`) ويزوّد `stats.opened`. بعدها التطبيق بيفتح `link` (أو الكارت).
 
 ### `notificationLog/{uid}_{brandId}_{YYYY-MM-DD}`
 `uid, brandId, branchId, template, sentAt` — Functions بس. super_admin يقرأ.

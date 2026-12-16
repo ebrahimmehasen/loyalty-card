@@ -25,6 +25,12 @@ const paths = {
   download: "M12 4v11M7 10l5 5 5-5M5 20h14",
   chevron: "M15 6l-6 6 6 6",
   camera: "M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8",
+  calendar: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2",
+  copy: "M9 9h11v11H9zM5 15H4V4h11v1",
+  palette: "M12 21a9 9 0 1 1 9-9c0 2.5-2 3-3.5 3H16a2 2 0 0 0-1.5 3.3A1.6 1.6 0 0 1 12 21M7.5 11h.01M10 7h.01M14.5 7h.01M17 11h.01",
+  shield: "M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6zM9 12l2 2 4-4",
+  power: "M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0",
+  link: "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",
 } as const;
 
 export type IconName = keyof typeof paths;

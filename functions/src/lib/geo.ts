@@ -15,3 +15,33 @@ export function isValidLatLng(lat: unknown, lng: unknown): lat is number {
     lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180
   );
 }
+
+const BASE32 = "0123456789bcdefghjkmnpqrstuvwxyz";
+/** Geohash (عشان نقدر نبحث عن الفروع القريبة بعدين) */
+export function geohash(lat: number, lng: number, precision = 9): string {
+  let latR: [number, number] = [-90, 90];
+  let lngR: [number, number] = [-180, 180];
+  let hash = "";
+  let bits = 0;
+  let ch = 0;
+  let even = true;
+  while (hash.length < precision) {
+    const r = even ? lngR : latR;
+    const v = even ? lng : lat;
+    const mid = (r[0] + r[1]) / 2;
+    if (v >= mid) {
+      ch = (ch << 1) | 1;
+      r[0] = mid;
+    } else {
+      ch <<= 1;
+      r[1] = mid;
+    }
+    even = !even;
+    if (++bits === 5) {
+      hash += BASE32[ch];
+      bits = 0;
+      ch = 0;
+    }
+  }
+  return hash;
+}

@@ -2,7 +2,7 @@
 
 import "leaflet/dist/leaflet.css";
 import { useEffect } from "react";
-import { Circle, CircleMarker, MapContainer, TileLayer, Tooltip, useMap } from "react-leaflet";
+import { Circle, CircleMarker, MapContainer, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import { latLng } from "leaflet";
 
 export interface MapBranch {
@@ -25,16 +25,24 @@ function FitSelected({ branch }: { branch?: MapBranch }) {
   return null;
 }
 
+/** الضغط على الخريطة بيحدد مكان (فرع جديد في لوحة الأدمن) */
+function PickOnClick({ onPick }: { onPick: (lat: number, lng: number) => void }) {
+  useMapEvents({ click: (e) => onPick(Number(e.latlng.lat.toFixed(6)), Number(e.latlng.lng.toFixed(6))) });
+  return null;
+}
+
 export default function RadiusMap({
   branches,
   selectedId,
   color,
   onSelect,
+  onPick,
 }: {
   branches: MapBranch[];
   selectedId: string;
   color: string;
   onSelect: (id: string) => void;
+  onPick?: (lat: number, lng: number) => void;
 }) {
   const selected = branches.find((b) => b.id === selectedId);
   const center = selected ?? branches[0];
@@ -46,6 +54,7 @@ export default function RadiusMap({
       className="size-full"
       attributionControl
     >
+      {onPick && <PickOnClick onPick={onPick} />}
       <TileLayer
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'

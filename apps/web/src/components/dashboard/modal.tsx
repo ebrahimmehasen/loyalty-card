@@ -4,7 +4,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { Icon } from "./icons";
 
 /** Dialog بسيط بـ <dialog> (Esc والـ focus من المتصفح) */
-export function Modal({ open, title, onClose, children }: { open: boolean; title: string; onClose: () => void; children: ReactNode }) {
+export function Modal({ open, title, onClose, children, wide }: { open: boolean; title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -17,7 +17,7 @@ export function Modal({ open, title, onClose, children }: { open: boolean; title
       ref={ref}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
-      className="m-auto w-[min(560px,calc(100vw-2rem))] rounded-xl border border-border bg-surface p-0 text-text shadow-soft-lg backdrop:bg-black/40"
+      className={`m-auto ${wide ? "w-[min(920px,calc(100vw-2rem))]" : "w-[min(560px,calc(100vw-2rem))]"} rounded-xl border border-border bg-surface p-0 text-text shadow-soft-lg backdrop:bg-black/40`}
     >
       {open && (
         <div className="p-6">

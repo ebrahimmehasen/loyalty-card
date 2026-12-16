@@ -94,6 +94,22 @@ service cloud.firestore {
         || isOwnerOf(resource.data.brandId)
         || isManagerOfBranch(branchId);
       allow write: if isSuper();
+
+      // سجل المدفوعات: بيتكتب من adminRecordPayment بس
+      match /payments/{paymentId} {
+        allow read: if isSuper()
+          || isOwnerOf(get(/databases/$(database)/documents/branchPrivate/$(branchId)).data.brandId);
+        allow write: if false;
+      }
+    }
+
+    // ---------- adminAlerts (تنبيهات الاشتراكات من subscriptionsDaily) ----------
+    match /adminAlerts/{alertId} {
+      allow read: if isSuper();
+      // الأدمن بيقفل التنبيه بس
+      allow update: if isSuper() && onlyChanges(['resolved', 'resolvedAt'])
+        && request.resource.data.resolved is bool;
+      allow create, delete: if false;
     }
 
     // ---------- users ----------

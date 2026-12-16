@@ -53,7 +53,11 @@ cd apps/mobile && flutter run --dart-define=FAKE_LOCATION=30.0444,31.2357
     - **صور المنيو:** اللوحة بترفع على Storage من الدومين بتاعها. لو الصورة مابتظهرش أو الرفع بيفشل بـ CORS، اعمل `cors.json` فيه دومين اللوحة وطبّقه بـ `gsutil cors set cors.json gs://<bucket>`.
     - **Scanner صرف المكافأة:** المتصفح مش بيفتح الكاميرا غير على **HTTPS** (أو `localhost`). Firebase Hosting / Vercel بيدّوا HTTPS لوحدهم. لو الكاشير عنده قارئ باركود USB، بيكتب الكود في الخانة اللي تحت الكاميرا ويدوس Enter.
     - **إشعارات العروض:** قناة `offers` ("العروض") بتتعمل في `MainActivity.kt`. البراند يبعت حملتين في اليوم بالكتير.
-    - حسابات الموظفين: بتتعمل بالـ Admin SDK مع الـ Custom Claims (`role`, `brandIds`, `branchIds`) — زي `functions/scripts/seed-emulator.mjs`. لوحة الـ super_admin لإنشاء الحسابات جاية في برومبت 9.
+    - حسابات الموظفين: بتتعمل من لوحة الأدمن (`/admin`). أول super_admin بس لازم يتعمل بإيدك بالـ Admin SDK (`setCustomUserClaims(uid, { role: "super_admin" })`) زي `functions/scripts/seed-emulator.mjs`.
+12. **لوحة الأدمن (برومبت 9):**
+    - **Cloud Scheduler:** `subscriptionsDaily` (9 الصبح القاهرة) و`dispatchScheduledCampaigns` (كل 5 دقايق) بيشتغلوا لوحدهم بعد الـ deploy، بس المشروع لازم يبقى على **Blaze plan**. على الـ Emulator مش بيشتغلوا (مفيش Pub/Sub)، فالتستات بتنادي المنطق مباشرة.
+    - **إيميلات الاشتراك:** الـ Functions بتكتب في collection اسمها `mail`. سطّب إضافة **Trigger Email from Firestore** (`firebase ext:install firebase/firestore-send-email`) واختار `mail` كـ collection وحط بيانات SMTP. من غيرها التنبيهات بتظهر في اللوحة بس.
+    - **لينكات تعيين الباسورد** للموظفين بتفتح صفحة Firebase الافتراضية. ممكن تغيّر شكلها أو الدومين من Authentication → Templates.
 
 ## روابط الـ QR (App Links / Universal Links)
 الـ QR فيه `https://{الدومين}/s/{qrToken}`. لو التطبيق متسطّب الرابط بيفتحه على طول، ولو لأ بيفتح صفحة الويب اللي فيها زراير التحميل.

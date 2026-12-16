@@ -17,9 +17,12 @@ export function BrandsHome() {
   const { data: brands, loading } = useBrands(staff?.role === "super_admin" ? "all" : (staff?.brandIds ?? []));
   const only = !loading && staff?.role !== "super_admin" && brands.length === 1 ? brands[0].id : null;
 
+  const isAdmin = staff?.role === "super_admin";
   useEffect(() => {
-    if (only) router.replace(`/dashboard/brands/${only}`);
-  }, [only, router]);
+    // الأدمن ليه لوحته (/admin)، وبيدخل على أي براند من "افتح كأدمن"
+    if (isAdmin) router.replace("/admin");
+    else if (only) router.replace(`/dashboard/brands/${only}`);
+  }, [only, isAdmin, router]);
 
   return (
     <div className="min-h-dvh">
@@ -27,7 +30,7 @@ export function BrandsHome() {
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <h1 className="text-2xl font-bold">البراندات</h1>
         <p className="mt-1 text-muted">اختار البراند اللي عايز تديره.</p>
-        {loading || only ? (
+        {loading || only || isAdmin ? (
           <div className="mt-10 grid place-items-center text-muted">
             <Spinner className="size-6" />
           </div>

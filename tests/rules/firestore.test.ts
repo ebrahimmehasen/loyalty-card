@@ -130,6 +130,25 @@ describe("branchPrivate", () => {
   );
   matrix("read A2", ["ownerA", "admin"], (w) => getDoc(doc(fs(w), "branchPrivate/branchA2")));
   matrix("write", ["admin"], (w) => updateDoc(doc(fs(w), "branchPrivate/branchA1"), { qrToken: "new" }));
+
+  // سجل المدفوعات: الأدمن وصاحب البراند يشوفوه، ومحدش يكتب فيه غير الـ Function
+  matrix("read payments", ["ownerA", "admin"], (w) => getDoc(doc(fs(w), "branchPrivate/branchA1/payments/pay1")));
+  matrix("write payments", [], (w) => setDoc(doc(fs(w), "branchPrivate/branchA1/payments/fake"), { amount: 1 }));
+});
+
+// ===================== adminAlerts =====================
+describe("adminAlerts", () => {
+  matrix("read", ["admin"], (w) => getDoc(doc(fs(w), "adminAlerts/alert1")));
+  matrix("resolve", ["admin"], (w) => updateDoc(doc(fs(w), "adminAlerts/alert1"), { resolved: true, resolvedAt: serverTimestamp() }));
+  matrix("create", [], (w) => setDoc(doc(fs(w), "adminAlerts/fake"), { type: "expiring", resolved: false }));
+  test("admin can only resolve, not rewrite", async () => {
+    await assertFails(updateDoc(doc(fs("admin"), "adminAlerts/alert1"), { daysLeft: 99 }));
+  });
+});
+
+// ===================== mail (Trigger Email) =====================
+describe("mail", () => {
+  matrix("read or write", [], (w) => setDoc(doc(fs(w), "mail/m1"), { to: "x@y.z" }));
 });
 
 // ===================== users =====================

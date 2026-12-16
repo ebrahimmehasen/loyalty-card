@@ -1,16 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { createContext, use, useState, type ReactNode } from "react";
 import { BrandThemeProvider } from "@/components/theme/brand-theme-provider";
 import { Spinner } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { formatDate } from "@/lib/cairo";
 import { cn } from "@/lib/cn";
+import { cairoDaysBetween, subscriptionState } from "@/lib/subscription";
+import { AppFrame, type FrameNavGroup } from "./app-frame";
 import { canEditBrand, useAuth } from "./auth-provider";
 import { BrandLogo } from "./brand-logo";
 import { Topbar } from "./dashboard-shell";
-import { useBrand, useBranches, type BranchDoc, type BrandDoc } from "./data";
+import { useBrand, useBranches, useBranchPrivate, type BranchDoc, type BrandDoc } from "./data";
 import { Icon, type IconName } from "./icons";
 import { useLocalPref } from "./local-pref";
 import { OrdersProvider, useOrders } from "./orders-context";
@@ -111,110 +112,100 @@ export function BrandFrame({ params, children }: { params: Promise<{ brandId: st
 }
 
 function Layout({ brand, children }: { brand: BrandDoc; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
-  const path = usePathname();
   const base = `/dashboard/brands/${brand.id}`;
-  const { isOwner } = useCurrentBranch();
+  const { staff } = useAuth();
+  const { isOwner, branch } = useCurrentBranch();
   const { orders, muted, setMuted } = useOrders();
   const pending = orders.filter((o) => o.status === "pending").length;
 
-  const isActive = (href: string) => (href === "" ? path === base : path === base + href || path.startsWith(base + href + "/"));
-
-  const sidebar = (
-    <nav aria-label="أقسام اللوحة" className="flex flex-col gap-5 p-4">
-      <div className="flex items-center gap-3 px-2">
-        <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-lg bg-primary text-xl text-on-primary">
-          <BrandLogo src={brand.logo} />
-        </span>
-        <div className="min-w-0">
-          <div className="truncate font-bold">{brand.name}</div>
-          <Link href="/dashboard" className="text-xs text-muted hover:text-text">
-            كل البراندات
-          </Link>
-        </div>
-      </div>
-      {NAV.map((group, gi) => {
-        const items = group.items.filter((i) => !i.ownerOnly || isOwner);
-        if (!items.length) return null;
-        return (
-          <div key={gi} className="flex flex-col gap-1">
-            {group.title && <div className="px-3 pb-1 text-xs font-semibold text-muted">{group.title}</div>}
-            {items.map((item) => {
-              const active = isActive(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={base + item.href}
-                  onClick={() => setOpen(false)}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "flex items-center gap-3 rounded-md px-3 py-2.5 font-medium transition",
-                    active ? "bg-primary text-on-primary shadow-soft-sm" : "text-text/80 hover:bg-surface-muted hover:text-text",
-                  )}
-                >
-                  <Icon name={item.icon} />
-                  <span className="flex-1">{item.label}</span>
-                  {item.href === "/orders" && pending > 0 && (
-                    <span
-                      className={cn(
-                        "grid min-w-6 place-items-center rounded-full px-1.5 text-xs font-bold tabular-nums",
-                        active ? "bg-on-primary text-primary" : "animate-pulse bg-accent text-on-accent",
-                      )}
-                    >
-                      {pending}
-                    </span>
-                  )}
-                </Link>
-              );
-            })}
-          </div>
-        );
-      })}
-      {/* على الشاشات الأصغر من xl مفتاح الثيم بيبقى هنا بدل الـ Topbar */}
-      <div className="px-2 pt-2 xl:hidden">
-        <ThemeToggle />
-      </div>
-    </nav>
-  );
+  const nav: FrameNavGroup[] = NAV.map((g) => ({
+    title: g.title,
+    items: g.items
+      .filter((i) => !i.ownerOnly || isOwner)
+      .map((i) => ({ href: base + i.href, label: i.label, icon: i.icon, exact: i.href === "", badge: i.href === "/orders" ? pending : undefined })),
+  }));
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[260px_minmax(0,1fr)]">
-      {/* Sidebar ثابت على الشاشات الكبيرة */}
-      <aside className="sticky top-0 hidden h-dvh overflow-y-auto border-e border-border bg-surface lg:block">{sidebar}</aside>
-
-      {/* Drawer على الموبايل */}
-      {open && (
-        <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="القائمة">
-          <button className="absolute inset-0 bg-black/40" aria-label="اقفل القائمة" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 start-0 w-72 overflow-y-auto bg-surface shadow-soft-lg">{sidebar}</aside>
+    <AppFrame
+      header={
+        <div className="flex items-center gap-3 px-2">
+          <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-lg bg-primary text-xl text-on-primary">
+            <BrandLogo src={brand.logo} />
+          </span>
+          <div className="min-w-0">
+            <div className="truncate font-bold">{brand.name}</div>
+            <Link href={staff?.role === "super_admin" ? "/admin" : "/dashboard"} className="text-xs text-muted hover:text-text">
+              {staff?.role === "super_admin" ? "لوحة الأدمن" : "كل البراندات"}
+            </Link>
+          </div>
         </div>
-      )}
+      }
+      nav={nav}
+      banner={
+        staff?.role === "super_admin" ? (
+          <AdminBanner brand={brand.name} branch={branch?.name} />
+        ) : isOwner && branch ? (
+          <SubscriptionBanner branchId={branch.id} branchName={branch.name} />
+        ) : null
+      }
+      topMiddle={<BranchSwitcher />}
+      topEnd={
+        <button
+          onClick={() => setMuted(!muted)}
+          className="grid size-10 place-items-center rounded-md text-muted hover:bg-surface-muted hover:text-text"
+          aria-label={muted ? "شغّل صوت الطلبات" : "اكتم صوت الطلبات"}
+          title={muted ? "صوت الطلبات مقفول" : "صوت الطلبات شغال"}
+        >
+          <Icon name={muted ? "mute" : "sound"} />
+        </button>
+      }
+    >
+      {children}
+    </AppFrame>
+  );
+}
 
-      <div className="min-w-0">
-        <Topbar
-          start={
-            <button
-              className="grid size-10 place-items-center rounded-md hover:bg-surface-muted lg:hidden"
-              aria-label="افتح القائمة"
-              onClick={() => setOpen(true)}
-            >
-              <Icon name="burger" />
-            </button>
-          }
-          middle={<BranchSwitcher />}
-          end={
-            <button
-              onClick={() => setMuted(!muted)}
-              className="grid size-10 place-items-center rounded-md text-muted hover:bg-surface-muted hover:text-text"
-              aria-label={muted ? "شغّل صوت الطلبات" : "اكتم صوت الطلبات"}
-              title={muted ? "صوت الطلبات مقفول" : "صوت الطلبات شغال"}
-            >
-              <Icon name={muted ? "mute" : "sound"} />
-            </button>
-          }
-        />
-        <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">{children}</main>
-      </div>
+/** الأدمن داخل على لوحة فرع بصلاحيات صاحب البراند */
+function AdminBanner({ brand, branch }: { brand: string; branch?: string }) {
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 bg-warning px-4 py-2 text-center text-sm font-semibold text-[#2a1d00]">
+      <span>
+        🛡️ إنت داخل كأدمن على {branch ? `فرع ${branch} — ` : ""}
+        {brand}. أي تعديل هنا بيتسجّل باسمك.
+      </span>
+      <Link href="/admin" className="rounded-md bg-black/10 px-2.5 py-0.5 hover:bg-black/20">
+        ارجع للوحة الأدمن
+      </Link>
+    </div>
+  );
+}
+
+/** تنبيه لصاحب البراند لو اشتراك الفرع قرّب يخلص أو خلص */
+function SubscriptionBanner({ branchId, branchName }: { branchId: string; branchName: string }) {
+  const { data: priv } = useBranchPrivate(branchId);
+  const [now] = useState(() => new Date());
+  const end = priv?.subscription?.endDate?.toDate();
+  if (!end) return null;
+  const state = subscriptionState(priv!.subscription, now);
+  if (state === "active") return null;
+  const days = cairoDaysBetween(now, end);
+  const text =
+    state === "expiring"
+      ? days <= 0
+        ? `اشتراك فرع ${branchName} بيخلص النهارده.`
+        : `اشتراك فرع ${branchName} بيخلص ${days === 1 ? "بكرة" : `بعد ${days} أيام`} (${formatDate(end)}).`
+      : state === "grace"
+        ? `اشتراك فرع ${branchName} خلص يوم ${formatDate(end)}، والفرع شغال في فترة السماح.`
+        : `اشتراك فرع ${branchName} خلص، والعملاء مش هيقدروا يعلّموا الكارت أو يطلبوا.`;
+  return (
+    <div
+      role="status"
+      className={cn(
+        "px-4 py-2 text-center text-sm font-semibold",
+        state === "expiring" ? "bg-warning/90 text-[#2a1d00]" : "bg-danger text-white",
+      )}
+    >
+      {text} كلّمنا عشان تجدّد.
     </div>
   );
 }

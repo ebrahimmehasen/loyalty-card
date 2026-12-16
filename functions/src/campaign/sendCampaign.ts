@@ -1,15 +1,19 @@
-import { Timestamp, type Firestore } from "firebase-admin/firestore";
+import { FieldValue, getFirestore, Timestamp, type Firestore } from "firebase-admin/firestore";
 import { logger } from "firebase-functions/v2";
 import { onDocumentCreated } from "firebase-functions/v2/firestore";
+import { HttpsError, onCall } from "firebase-functions/v2/https";
+import { onSchedule } from "firebase-functions/v2/scheduler";
 
 import { cairoDayStart } from "../lib/time.js";
 import { fcmSender, sendToUser, type PushSender } from "../lib/push.js";
 import type { Brand, Card, UserProfile } from "../models.js";
 
 /**
- * إشعار لعملاء البراند من لوحة الفرع (برومبت 8).
- * الموظف بيعمل campaigns/{id} (scope=brand) والـ trigger ده بيبعته على طول.
- * الحملات العامة والمجدولة (scope=global أو scheduledAt) بتاعة لوحة الأدمن (برومبت 9).
+ * الحملات (الإعلانات):
+ * - scope=brand: من لوحة الفرع (برومبت 8) لعملاء البراند، بتتبعت على طول، وليها حد في اليوم.
+ * - scope=global: من لوحة الأدمن (برومبت 9). من غير brandId = كل عملاء المنصة (شريحة all بس)؛
+ *   مع brandId = عملاء البراند ده بالشريحة. ممكن تبقى مجدولة: status="scheduled" + scheduledAt،
+ *   والـ Scheduler كل 5 دقايق بيبعت اللي ميعادها جه. مفيش حد يومي لحملات الأدمن.
  */
 
 /** حملات البراند في اليوم (بتوقيت القاهرة) عشان العملاء مايتزعجوش */
@@ -30,10 +34,12 @@ export interface CampaignDoc {
   brandId?: string;
   title: string;
   body: string;
+  image?: string;
+  link?: string;
   segment: Segment;
   scheduledAt?: Timestamp;
   sentAt?: Timestamp;
-  status?: "sent" | "failed";
+  status?: "scheduled" | "sent" | "failed";
   createdBy: string;
   createdAt: Timestamp;
 }
@@ -59,14 +65,32 @@ export function inSegment(card: Pick<Card, "stamps" | "lastStampAt" | "joinedAt"
   }
 }
 
+const isHttps = (u: unknown) => typeof u === "string" && /^https:\/\/\S+$/.test(u) && u.length <= 500;
+/** صورة الإعلان: HTTPS، أو Storage Emulator (http://127.0.0.1) وإحنا شغالين على الـ Emulator */
+const isImage = (u: unknown) =>
+  isHttps(u) || (process.env.FUNCTIONS_EMULATOR === "true" && typeof u === "string" && /^http:\/\/(127\.0\.0\.1|localhost):\d+\/\S+$/.test(u));
+/** لينك جوه التطبيق (/card/x، /order) أو موقع HTTPS */
+const isLink = (u: unknown) => isHttps(u) || (typeof u === "string" && /^\/[A-Za-z0-9/_?=&-]*$/.test(u) && u.length <= 200);
+
 function valid(c: CampaignDoc): boolean {
   const days = c.segment?.days;
   return (
     typeof c.title === "string" && c.title.trim().length > 0 && c.title.length <= TITLE_MAX &&
     typeof c.body === "string" && c.body.trim().length > 0 && c.body.length <= BODY_MAX &&
     ["all", "inactive", "nearReward"].includes(c.segment?.type) &&
-    (c.segment.type !== "inactive" || (Number.isInteger(days) && days! >= 1 && days! <= 365))
+    (c.segment.type !== "inactive" || (Number.isInteger(days) && days! >= 1 && days! <= 365)) &&
+    // لكل عملاء المنصة مفيش كروت نحسب منها الشريحة
+    (c.scope === "brand" ? !!c.brandId : !!c.brandId || c.segment.type === "all") &&
+    (c.image === undefined || isImage(c.image)) &&
+    (c.link === undefined || isLink(c.link))
   );
+}
+
+/** الحملة دي ينفع تتبعت دلوقتي؟ (جديدة ومش مجدولة، أو مجدولة وميعادها جه) */
+function isDue(c: CampaignDoc, now: Date): boolean {
+  if (c.sentAt) return false;
+  if (c.status === "scheduled") return !!c.scheduledAt && c.scheduledAt.toMillis() <= now.getTime();
+  return !c.status && !c.scheduledAt;
 }
 
 export async function sendCampaignLogic(
@@ -81,15 +105,18 @@ export async function sendCampaignLogic(
   const claim = await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
     const c = snap.data() as CampaignDoc | undefined;
-    if (!c || c.scope !== "brand" || !c.brandId || c.scheduledAt || c.status || c.sentAt) return { skip: true as const };
+    if (!c || !isDue(c, now)) return { skip: true as const };
     if (!valid(c)) return { skip: false as const, fail: "INVALID" as const };
-    const today = await tx.get(
-      db.collection("campaigns")
-        .where("brandId", "==", c.brandId)
-        .where("sentAt", ">=", Timestamp.fromDate(cairoDayStart(now))),
-    );
-    const sentToday = today.docs.filter((d) => d.get("status") === "sent").length;
-    if (sentToday >= MAX_BRAND_CAMPAIGNS_PER_DAY) return { skip: false as const, fail: "DAILY_LIMIT" as const };
+    if (c.scope === "brand") {
+      const today = await tx.get(
+        db.collection("campaigns")
+          .where("brandId", "==", c.brandId)
+          .where("sentAt", ">=", Timestamp.fromDate(cairoDayStart(now))),
+      );
+      // حملات الأدمن (global) مابتتحسبش في حد البراند
+      const sentToday = today.docs.filter((d) => d.get("status") === "sent" && d.get("scope") === "brand").length;
+      if (sentToday >= MAX_BRAND_CAMPAIGNS_PER_DAY) return { skip: false as const, fail: "DAILY_LIMIT" as const };
+    }
     // بنعلّم إنها اتبعتت قبل الإرسال عشان الحد يتحسب صح لو حملتين اتعملوا مع بعض
     tx.update(ref, { status: "sent", sentAt: Timestamp.fromDate(now), stats: { sent: 0, opened: 0, targeted: 0 } });
     return { skip: false as const, campaign: c };
@@ -102,22 +129,31 @@ export async function sendCampaignLogic(
   }
   const c = claim.campaign!;
 
-  const brand = (await db.doc(`brands/${c.brandId}`).get()).data() as Brand | undefined;
-  if (!brand) {
-    await ref.update({ status: "failed", error: "BRAND_NOT_FOUND" });
-    return { status: "failed", error: "BRAND_NOT_FOUND" };
+  // الجمهور: كروت البراند (بالشريحة)، أو كل عملاء المنصة
+  type Target = { uid: string; cardId?: string; brandId?: string };
+  let targets: Target[];
+  if (c.brandId) {
+    const brand = (await db.doc(`brands/${c.brandId}`).get()).data() as Brand | undefined;
+    if (!brand) {
+      await ref.update({ status: "failed", error: "BRAND_NOT_FOUND" });
+      return { status: "failed", error: "BRAND_NOT_FOUND" };
+    }
+    const cards = await db.collection("cards").where("brandId", "==", c.brandId).get();
+    targets = cards.docs
+      .map((d) => ({ id: d.id, card: d.data() as Card }))
+      .filter(({ card }) => inSegment(card, c.segment, brand.reward.stampsRequired, now))
+      .map(({ id, card }) => ({ uid: card.uid, cardId: id, brandId: c.brandId }));
+  } else {
+    const users = await db.collection("users").where("role", "==", "customer").where("notificationsOptIn", "==", true).select().get();
+    targets = users.docs.map((d) => ({ uid: d.id }));
   }
 
-  const cards = await db.collection("cards").where("brandId", "==", c.brandId).get();
-  const targets = cards.docs
-    .map((d) => ({ id: d.id, card: d.data() as Card }))
-    .filter(({ card }) => inSegment(card, c.segment, brand.reward.stampsRequired, now));
-
+  const base: Record<string, string> = { type: "campaign", campaignId, ...(c.link ? { link: c.link } : {}) };
   let sent = 0;
   let targeted = 0;
   for (let i = 0; i < targets.length; i += 100) {
     const chunk = targets.slice(i, i + 100);
-    const users = await db.getAll(...chunk.map(({ card }) => db.doc(`users/${card.uid}`)));
+    const users = await db.getAll(...chunk.map((t) => db.doc(`users/${t.uid}`)));
     // الإشعارات التسويقية للي وافق عليها بس
     const ready = chunk
       .map((t, j) => ({ ...t, user: users[j].data() as UserProfile | undefined }))
@@ -125,18 +161,19 @@ export async function sendCampaignLogic(
     targeted += ready.length;
     for (let k = 0; k < ready.length; k += PARALLEL) {
       const results = await Promise.all(
-        ready.slice(k, k + PARALLEL).map(({ id, card, user }) =>
+        ready.slice(k, k + PARALLEL).map((t) =>
           sendToUser(
             db,
-            card.uid,
+            t.uid,
             {
               title: c.title.trim(),
               body: c.body.trim(),
               channel: "offers",
-              data: { type: "campaign", campaignId, brandId: c.brandId!, cardId: id },
+              ...(c.image ? { imageUrl: c.image } : {}),
+              data: { ...base, ...(t.brandId ? { brandId: t.brandId } : {}), ...(t.cardId ? { cardId: t.cardId } : {}) },
             },
             send,
-            user!.fcmTokens,
+            t.user!.fcmTokens,
           ),
         ),
       );
@@ -145,10 +182,46 @@ export async function sendCampaignLogic(
   }
 
   await ref.update({ "stats.sent": sent, "stats.targeted": targeted });
-  logger.info("campaign sent", { campaignId, brandId: c.brandId, segment: c.segment.type, targeted, sent });
+  logger.info("campaign sent", { campaignId, scope: c.scope, brandId: c.brandId, segment: c.segment.type, targeted, sent });
   return { status: "sent", sent, targeted };
 }
 
 export const onCampaignCreated = onDocumentCreated("campaigns/{campaignId}", async (event) => {
   await sendCampaignLogic(event.data!.ref.firestore, event.params.campaignId, fcmSender);
+});
+
+/** الحملات المجدولة اللي ميعادها جه */
+export async function dispatchScheduledLogic(db: Firestore, send: PushSender, now = new Date()): Promise<number> {
+  const due = await db
+    .collection("campaigns")
+    .where("status", "==", "scheduled")
+    .where("scheduledAt", "<=", Timestamp.fromDate(now))
+    .limit(20)
+    .get();
+  for (const d of due.docs) await sendCampaignLogic(db, d.id, send, now);
+  return due.size;
+}
+
+export const dispatchScheduledCampaigns = onSchedule({ schedule: "every 5 minutes", timeZone: "Africa/Cairo" }, async () => {
+  await dispatchScheduledLogic(getFirestore(), fcmSender);
+});
+
+/** العميل فتح الإشعار: بنعدّه مرة واحدة لكل عميل */
+export async function campaignOpenedLogic(db: Firestore, uid: string, data: unknown): Promise<{ counted: boolean }> {
+  const campaignId = (data as { campaignId?: unknown })?.campaignId;
+  if (typeof campaignId !== "string" || !campaignId || campaignId.length > 128 || campaignId.includes("/")) return { counted: false };
+  const ref = db.doc(`campaigns/${campaignId}`);
+  const openRef = ref.collection("opens").doc(uid);
+  return db.runTransaction(async (tx) => {
+    const [c, o] = await Promise.all([tx.get(ref), tx.get(openRef)]);
+    if (!c.exists || c.get("status") !== "sent" || o.exists) return { counted: false };
+    tx.create(openRef, { at: FieldValue.serverTimestamp() });
+    tx.update(ref, { "stats.opened": FieldValue.increment(1) });
+    return { counted: true };
+  });
+}
+
+export const campaignOpened = onCall(async (req) => {
+  if (!req.auth) throw new HttpsError("unauthenticated", "UNAUTHENTICATED");
+  return campaignOpenedLogic(getFirestore(), req.auth.uid, req.data);
 });

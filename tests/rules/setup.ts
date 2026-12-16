@@ -94,6 +94,8 @@ export async function seed(env: RulesTestEnvironment) {
       put("branchPrivate/branchA1", { brandId: "brandA", qrToken: "tokA1", subscription: { plan: "basic", paid: true } }),
       put("branchPrivate/branchA2", { brandId: "brandA", qrToken: "tokA2", subscription: { plan: "basic", paid: true } }),
       put("branchPrivate/branchB1", { brandId: "brandB", qrToken: "tokB1", subscription: { plan: "basic", paid: false } }),
+      put("branchPrivate/branchA1/payments/pay1", { amount: 500, months: 1, note: "", recordedBy: "admin", periodStart: now, periodEnd: now, createdAt: now }),
+      put("adminAlerts/alert1", { type: "expiring", branchId: "branchA1", brandId: "brandA", branchName: "A1", brandName: "A", daysLeft: 3, endDate: now, resolved: false, createdAt: now }),
       put("users/cust1", { name: "عميل 1", phone: "+201000000001", role: "customer", fcmTokens: [], notificationsOptIn: true, createdAt: now }),
       put("users/cust2", { name: "عميل 2", phone: "+201000000002", role: "customer", fcmTokens: [], notificationsOptIn: false, createdAt: now }),
       put("cards/brandA_cust1", { brandId: "brandA", uid: "cust1", customerName: "عميل 1", stamps: 3, totalStampsEver: 3, rewardsRedeemed: 0, joinedAt: now, joinedBranchId: "branchA1" }),

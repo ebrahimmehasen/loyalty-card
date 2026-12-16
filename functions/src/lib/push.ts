@@ -10,6 +10,8 @@ export interface PushMessage {
   data: Record<string, string>;
   /** قناة Android (لازم تكون معمولة في MainActivity) */
   channel?: "orders" | "nearby" | "offers";
+  /** صورة كبيرة في الإشعار (HTTPS) */
+  imageUrl?: string;
 }
 
 /**
@@ -21,10 +23,13 @@ export type PushSender = (fids: string[], msg: PushMessage) => Promise<{ invalid
 export const fcmSender: PushSender = async (fids, msg) => {
   const res = await getMessaging().sendEachForMulticast({
     fids,
-    notification: { title: msg.title, body: msg.body },
+    notification: { title: msg.title, body: msg.body, ...(msg.imageUrl ? { imageUrl: msg.imageUrl } : {}) },
     data: msg.data,
     android: { priority: "high", notification: { channelId: msg.channel ?? "orders" } },
-    apns: { payload: { aps: { sound: "default" } } },
+    apns: {
+      payload: { aps: { sound: "default", ...(msg.imageUrl ? { "mutable-content": 1 } : {}) } },
+      ...(msg.imageUrl ? { fcmOptions: { imageUrl: msg.imageUrl } } : {}),
+    },
   });
   const invalidTokens = res.responses
     .map((r, i) => (!r.success && /not-registered|invalid-registration|invalid-argument/.test(r.error?.code ?? "") ? fids[i] : null))

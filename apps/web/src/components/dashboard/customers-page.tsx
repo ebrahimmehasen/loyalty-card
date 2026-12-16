@@ -20,7 +20,7 @@ const FILTERS: { id: Filter; label: string }[] = [
 const PAGE = 20;
 
 /** أرقام عربي/هندي ← إنجليزي عشان البحث بالموبايل */
-const normalizeDigits = (s: string) => s.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
+export const normalizeDigits = (s: string) => s.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
 
 export function CustomersPage() {
   const brand = useCurrentBrand();

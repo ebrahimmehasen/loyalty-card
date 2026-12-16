@@ -10,6 +10,8 @@ export interface BrandTheme {
   /** لون (#hex) أو رابط صورة */
   cardBackground: string;
   stampIcon: StampIcon;
+  /** صورة الختم لما stampIcon = "custom" */
+  stampIconUrl?: string;
   logoUrl?: string;
 }
 

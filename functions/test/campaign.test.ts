@@ -2,7 +2,7 @@ import { beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { initializeApp, getApps } from "firebase-admin/app";
 import { getFirestore, Timestamp, type Firestore } from "firebase-admin/firestore";
 
-import { inSegment, MAX_BRAND_CAMPAIGNS_PER_DAY, sendCampaignLogic } from "../src/campaign/sendCampaign";
+import { campaignOpenedLogic, dispatchScheduledLogic, inSegment, MAX_BRAND_CAMPAIGNS_PER_DAY, sendCampaignLogic } from "../src/campaign/sendCampaign";
 import type { PushMessage, PushSender } from "../src/lib/push";
 
 const PROJECT = "demo-loyalty";
@@ -116,13 +116,75 @@ describe("sendCampaignLogic", () => {
     expect((await sendCampaignLogic(db, "tomorrow", sender, new Date(NOW.getTime() + DAY))).status).toBe("sent");
   });
 
-  test("rejects invalid text, skips global and scheduled campaigns", async () => {
+  test("rejects invalid text; a scheduledAt without status=scheduled never sends", async () => {
     await campaign("long", { title: "x".repeat(66) });
     expect(await sendCampaignLogic(db, "long", sender, NOW)).toEqual({ status: "failed", error: "INVALID" });
-    await campaign("g", { scope: "global", brandId: null });
-    expect(await sendCampaignLogic(db, "g", sender, NOW)).toEqual({ status: "skipped" });
     await campaign("later", { scheduledAt: ts(-1) });
     expect(await sendCampaignLogic(db, "later", sender, NOW)).toEqual({ status: "skipped" });
     expect(sent).toHaveLength(0);
+  });
+});
+
+describe("admin (global) campaigns", () => {
+  const global = (id: string, extra: Record<string, unknown> = {}) =>
+    campaign(id, { scope: "global", brandId: null, createdBy: "admin", ...extra });
+
+  test("all platform customers: opted-in with a device, with image and link", async () => {
+    await db.doc("users/u5").set({ name: "u5", role: "customer", notificationsOptIn: true, fcmTokens: ["fid-5"] });
+    await db.doc("users/staff1").set({ name: "s", role: "brand_owner", notificationsOptIn: true, fcmTokens: ["fid-s"] });
+    await global("g1", { image: "https://cdn.test/a.jpg", link: "/order" });
+    const r = await sendCampaignLogic(db, "g1", sender, NOW);
+    // u1, u2, u5 (u3 مش موافق، u4 ملوش جهاز، staff مش عميل)
+    expect(r).toEqual({ status: "sent", sent: 3, targeted: 3 });
+    expect(sent.map((s) => s.fids[0]).sort()).toEqual(["fid-1", "fid-2", "fid-5"]);
+    expect(sent[0].msg).toMatchObject({ imageUrl: "https://cdn.test/a.jpg", data: { type: "campaign", campaignId: "g1", link: "/order" } });
+    expect(sent[0].msg.data.brandId).toBeUndefined();
+  });
+
+  test("one brand with a segment, and no daily limit for the admin", async () => {
+    for (let i = 0; i < MAX_BRAND_CAMPAIGNS_PER_DAY; i++) {
+      await campaign(`c${i}`);
+      await sendCampaignLogic(db, `c${i}`, sender, NOW);
+    }
+    sent.length = 0;
+    await global("g2", { brandId: "brandA", segment: { type: "nearReward" } });
+    expect(await sendCampaignLogic(db, "g2", sender, NOW)).toMatchObject({ status: "sent", sent: 1 });
+    expect(sent[0].msg.data).toMatchObject({ brandId: "brandA", cardId: "brandA_u1" });
+    // وحملة الأدمن مابتاكلش من حد البراند
+    await campaign("c-next", {});
+    expect((await sendCampaignLogic(db, "c-next", sender, new Date(NOW.getTime() + DAY))).status).toBe("sent");
+  });
+
+  test("platform-wide campaigns only allow the 'all' segment; links must be https or in-app", async () => {
+    await global("bad-seg", { segment: { type: "nearReward" } });
+    expect(await sendCampaignLogic(db, "bad-seg", sender, NOW)).toEqual({ status: "failed", error: "INVALID" });
+    await global("bad-link", { link: "javascript:alert(1)" });
+    expect(await sendCampaignLogic(db, "bad-link", sender, NOW)).toEqual({ status: "failed", error: "INVALID" });
+    await global("bad-img", { image: "http://insecure.test/a.jpg" });
+    expect(await sendCampaignLogic(db, "bad-img", sender, NOW)).toEqual({ status: "failed", error: "INVALID" });
+  });
+
+  test("scheduled: waits for its time, then the dispatcher sends it once", async () => {
+    await global("s1", { status: "scheduled", scheduledAt: Timestamp.fromMillis(NOW.getTime() + 60 * 60 * 1000) });
+    // الـ trigger وقت الإنشاء: لسه بدري
+    expect(await sendCampaignLogic(db, "s1", sender, NOW)).toEqual({ status: "skipped" });
+    expect(await dispatchScheduledLogic(db, sender, NOW)).toBe(0);
+    const later = new Date(NOW.getTime() + 61 * 60 * 1000);
+    expect(await dispatchScheduledLogic(db, sender, later)).toBe(1);
+    expect((await db.doc("campaigns/s1").get()).data()).toMatchObject({ status: "sent", stats: { sent: 2 } });
+    expect(await dispatchScheduledLogic(db, sender, later)).toBe(0);
+    expect(sent).toHaveLength(2);
+  });
+
+  test("opens are counted once per customer, only for sent campaigns", async () => {
+    await global("o1");
+    await sendCampaignLogic(db, "o1", sender, NOW);
+    expect(await campaignOpenedLogic(db, "u1", { campaignId: "o1" })).toEqual({ counted: true });
+    expect(await campaignOpenedLogic(db, "u1", { campaignId: "o1" })).toEqual({ counted: false });
+    expect(await campaignOpenedLogic(db, "u2", { campaignId: "o1" })).toEqual({ counted: true });
+    expect((await db.doc("campaigns/o1").get()).get("stats.opened")).toBe(2);
+    await global("o2", { status: "scheduled", scheduledAt: ts(-1) });
+    expect(await campaignOpenedLogic(db, "u1", { campaignId: "o2" })).toEqual({ counted: false });
+    expect(await campaignOpenedLogic(db, "u1", { campaignId: "../x" })).toEqual({ counted: false });
   });
 });
