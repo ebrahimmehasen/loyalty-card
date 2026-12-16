@@ -10,7 +10,7 @@ export function GET() {
       relation: ["delegate_permission/common.handle_all_urls"],
       target: {
         namespace: "android_app",
-        package_name: process.env.ANDROID_PACKAGE ?? "com.loyaltycard.loyalty_card",
+        package_name: process.env.ANDROID_PACKAGE || "com.loyaltycard.loyalty_card",
         sha256_cert_fingerprints: fingerprints,
       },
     },

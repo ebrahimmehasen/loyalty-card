@@ -1,0 +1,41 @@
+# Firebase App Hosting (لوحة الموظفين + صفحة الـ QR /s/...)
+# الـ backend بيتعمل مرة واحدة وبيتربط بالريبو، و"Root directory" = apps/web.
+# الخطوات في docs/launch-checklist.md
+#
+# إعدادات Firebase بتاعة المتصفح مش محتاجة تتكتب هنا: next.config.ts بياخدها من FIREBASE_WEBAPP_CONFIG.
+
+runConfig:
+  minInstances: 0
+  maxInstances: 4
+  concurrency: 80
+
+env:
+  # الدومين اللي عليه روابط الـ QR (من غير https://). لازم يطابق appLinkHost في التطبيق
+  - variable: NEXT_PUBLIC_APP_DOMAIN
+    value: loyalty.example.com
+    availability: [BUILD, RUNTIME]
+
+  - variable: NEXT_PUBLIC_PLAY_STORE_URL
+    value: https://play.google.com/store/apps/details?id=com.loyaltycard.loyalty_card
+    availability: [BUILD, RUNTIME]
+
+  # بعد ما التطبيق يتنشر على App Store حط اللينك الحقيقي
+  - variable: NEXT_PUBLIC_APP_STORE_URL
+    value: https://apps.apple.com/
+    availability: [BUILD, RUNTIME]
+
+  # App Links (Android): بصمة SHA-256 من Play Console → App integrity → App signing
+  - variable: ANDROID_PACKAGE
+    value: com.loyaltycard.loyalty_card
+    availability: [RUNTIME]
+  - variable: ANDROID_SHA256_CERT_FINGERPRINTS
+    value: ""
+    availability: [RUNTIME]
+
+  # Universal Links (iOS): Team ID من developer.apple.com → Membership
+  - variable: APPLE_TEAM_ID
+    value: ""
+    availability: [RUNTIME]
+  - variable: IOS_BUNDLE_ID
+    value: com.loyaltycard.loyaltyCard
+    availability: [RUNTIME]

@@ -22,6 +22,8 @@ cd apps/mobile && flutter run --dart-define=FAKE_LOCATION=30.0444,31.2357
 - على موبايل حقيقي على نفس الشبكة: `flutter run --dart-define=EMULATOR_HOST=192.168.x.x`
 
 ## لما نجهّز مشروع Firebase حقيقي
+> الترتيب الكامل للرفع (المشروع، الـ deploy، أول أدمن، App Hosting، المتاجر) في [launch-checklist.md](launch-checklist.md). الجزء ده فيه تفاصيل كل خدمة.
+
 1. اعمل مشروع في [Firebase Console](https://console.firebase.google.com) وفعّل:
    - Authentication → Sign-in method → **Phone** (العملاء) و**Email/Password** (موظفين اللوحة)
    - Firestore، Storage
@@ -49,7 +51,7 @@ cd apps/mobile && flutter run --dart-define=FAKE_LOCATION=30.0444,31.2357
     - iOS بيسمح بـ 20 منطقة بس: التطبيق بيسجّل أقرب 19 فرع + دايرة تحديث.
     - الـ Geofencing ما بيشتغلش على الويب ولا على المحاكي من غير ما تحدد مكان وهمي (Android Emulator: Extended controls → Location؛ iOS Simulator: Features → Location).
 11. **لوحة الويب (برومبت 8):**
-    - في `apps/web/.env.local` حط `NEXT_PUBLIC_USE_EMULATORS=false` وبيانات المشروع من Project Settings → Your apps → Web (`NEXT_PUBLIC_FIREBASE_API_KEY`، `..._AUTH_DOMAIN`، `..._PROJECT_ID`، `..._APP_ID`، `..._STORAGE_BUCKET`). الملف ده مايترفعش على GitHub.
+    - على App Hosting إعدادات Firebase بتوصل لوحدها (`apphosting.yaml` + `next.config.ts`). للتشغيل محلياً على المشروع الحقيقي: في `apps/web/.env.local` حط `NEXT_PUBLIC_USE_EMULATORS=false` وبيانات المشروع من Project Settings → Your apps → Web (`NEXT_PUBLIC_FIREBASE_API_KEY`، `..._AUTH_DOMAIN`، `..._PROJECT_ID`، `..._APP_ID`، `..._STORAGE_BUCKET`). الملف ده مايترفعش على GitHub.
     - **صور المنيو:** اللوحة بترفع على Storage من الدومين بتاعها. لو الصورة مابتظهرش أو الرفع بيفشل بـ CORS، اعمل `cors.json` فيه دومين اللوحة وطبّقه بـ `gsutil cors set cors.json gs://<bucket>`.
     - **Scanner صرف المكافأة:** المتصفح مش بيفتح الكاميرا غير على **HTTPS** (أو `localhost`). Firebase Hosting / Vercel بيدّوا HTTPS لوحدهم. لو الكاشير عنده قارئ باركود USB، بيكتب الكود في الخانة اللي تحت الكاميرا ويدوس Enter.
     - **إشعارات العروض:** قناة `offers` ("العروض") بتتعمل في `MainActivity.kt`. البراند يبعت حملتين في اليوم بالكتير.

@@ -1,0 +1,159 @@
+# قائمة الرفع الحقيقي
+
+الخطوات بالترتيب عشان المنصة تشتغل على مشروع Firebase حقيقي وتنزل على المتاجر.
+الخطوات اللي عليها ✅ اتعملت في الكود. الباقي محتاج حسابك أو قرار منك.
+
+> التفاصيل التقنية لكل خدمة (FCM، Geofencing، Storage CORS…) في [firebase-setup.md](firebase-setup.md).
+
+---
+
+## 0) قبل ما تبدأ: حاجات لازم تبقى جاهزة
+
+| الحاجة | ليه | الحالة |
+|---|---|---|
+| حساب Google لمشروع Firebase | كل الـ Backend | ⬜ |
+| كارت بنكي لخطة **Blaze** | Cloud Functions وCloud Scheduler وApp Hosting مش بيشتغلوا على الخطة المجانية. الاستخدام الصغير غالباً تحت الحد المجاني | ⬜ |
+| **دومين** (مثلاً `card.yourbrand.com`) | روابط الـ QR واللوحة. لازم يتحط في التطبيق **قبل** أول رفع | ⬜ |
+| حساب **Google Play Console** (25 دولار مرة واحدة) | رفع أندرويد | ⬜ |
+| حساب **Apple Developer** (99 دولار في السنة) + جهاز Mac | رفع iOS | ⬜ |
+| موبايل أندرويد حقيقي (وآيفون لو متاح) | تجربة الكاميرا والـ GPS والإشعارات وإشعارات القرب | ⬜ |
+
+## 1) القرارات الثابتة (✅ اتحددت)
+
+- ✅ **اسم التطبيق على الموبايل:** `Loyalty Card` (Android: `AndroidManifest.xml`، iOS: `Info.plist`). جوه التطبيق النصوص لسه عربي أولاً.
+- ✅ **الـ Package ID** (مايتغيّرش بعد أول رفع): Android `com.loyaltycard.loyalty_card`، iOS `com.loyaltycard.loyaltyCard`.
+- ✅ **استضافة الويب:** Firebase App Hosting (`apps/web/apphosting.yaml`).
+- ⬜ **الدومين:** لسه `loyalty.example.com` في 4 أماكن (شوف خطوة 6).
+
+## 2) مشروع Firebase
+
+1. [Firebase Console](https://console.firebase.google.com) ← Add project. اقفل Google Analytics لو مش محتاجه.
+2. حوّل المشروع لـ **Blaze** (Usage and billing). حط **Budget alert** (مثلاً 10 دولار) عشان يوصلك إيميل لو الاستهلاك زاد.
+3. **Firestore** ← Create database ← المنطقة `eur3` أو `europe-west1` (قريبة من الـ Functions) ← Production mode.
+4. **Storage** ← Get started (نفس المنطقة).
+5. **Authentication** ← Sign-in method:
+   - **Phone** (العملاء).
+   - **Email/Password** (الموظفين).
+   - Settings ← Authorized domains: ضيف الدومين بتاعك.
+6. اربط الريبو بالمشروع: غيّر `default` في `.firebaserc` لـ project id بتاعك.
+
+## 3) الـ Backend (القواعد والـ Functions)
+
+```powershell
+npx firebase login
+npm run deploy:backend
+```
+
+ده بيرفع `firestore.rules` و`storage.rules` و`firestore.indexes.json` وكل الـ Functions (منطقة `europe-west1`).
+- أول deploy بيفعّل APIs كتير لوحده، وممكن ياخد 5–10 دقايق.
+- الـ Indexes بتتبني في الخلفية. لو صفحة في اللوحة طلّعت خطأ index، استنى شوية.
+- اتأكد إن `subscriptionsDaily` و`dispatchScheduledCampaigns` ظاهرين في Cloud Scheduler.
+
+## 4) أول حساب أدمن
+
+```powershell
+gcloud auth application-default login
+npm run make-admin -- --project <project-id> --email you@example.com --name "اسمك"
+```
+
+بيطبع لينك تعيين الباسورد. بعدها ادخل على `/dashboard` ← هيحوّلك على `/admin`، ومن هناك تعمل البراندات والفروع والموظفين.
+
+> `gcloud` جزء من [Google Cloud CLI](https://cloud.google.com/sdk/docs/install). بديل: Service account key ← `GOOGLE_APPLICATION_CREDENTIALS`، بس **ماترفعوش على GitHub أبداً**.
+
+## 5) لوحة الويب (Firebase App Hosting)
+
+1. Console ← **App Hosting** ← Create backend.
+2. اربطه بريبو GitHub `loyalty-card`، Branch `main`، **Root directory: `apps/web`**.
+3. اختار (أو اعمل) **Web app** في المشروع. إعداداته بتوصل للـ build لوحدها (`FIREBASE_WEBAPP_CONFIG`)، و`next.config.ts` بيحوّلها لـ `NEXT_PUBLIC_FIREBASE_*`.
+4. أي push على `main` بيعمل deploy أوتوماتيك.
+5. عدّل `apps/web/apphosting.yaml`: `NEXT_PUBLIC_APP_DOMAIN`، وبعد النشر لينكات المتاجر والبصمات (خطوة 7).
+6. **Custom domain:** App Hosting ← Settings ← Add custom domain، وحط سجلات الـ DNS اللي بيديهالك عند شركة الدومين.
+
+تأكد بعد النشر:
+- `https://<domain>/dashboard` بيفتح صفحة الدخول.
+- `https://<domain>/s/<qrToken>` لفرع حقيقي بتطلع صفحة البراند.
+- `https://<domain>/.well-known/assetlinks.json` و`/.well-known/apple-app-site-association` بيرجّعوا JSON.
+
+## 6) الدومين في التطبيق
+
+لما الدومين يبقى جاهز، غيّر `loyalty.example.com` في:
+1. `apps/mobile/android/app/build.gradle.kts` (الافتراضي بتاع `appLinkHost`).
+2. `apps/mobile/ios/Flutter/Debug.xcconfig` و`Release.xcconfig` (`APP_LINK_HOST`).
+3. `apps/web/apphosting.yaml` (`NEXT_PUBLIC_APP_DOMAIN`).
+4. `apps/web/.env.example` (للتطوير بس).
+
+> بوسترات الـ QR بتتولّد من `NEXT_PUBLIC_APP_DOMAIN`. **اطبعها بعد** ما الدومين يتحط، وإلا الـ QR هيشاور على دومين غلط.
+
+## 7) التطبيق
+
+### Firebase في التطبيق
+```powershell
+cd apps/mobile
+dart pub global activate flutterfire_cli
+flutterfire configure --project=<project-id> --platforms=android,ios
+```
+بعدها في `lib/firebase_options.dart` خلّي `isPlaceholder = false`. الـ Release build بعدها بيكلّم المشروع الحقيقي لوحده (الـ Emulator في الـ Debug بس).
+
+### توقيع أندرويد (✅ الإعداد جاهز)
+```powershell
+keytool -genkey -v -keystore $env:USERPROFILE\loyalty-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+```
+اعمل `apps/mobile/android/key.properties` (مش بيترفع على GitHub):
+```properties
+storePassword=<الباسورد>
+keyPassword=<الباسورد>
+keyAlias=upload
+storeFile=C:\\Users\\<you>\\loyalty-upload.jks
+```
+- **احفظ ملف الـ `.jks` والباسورد في مكان آمن برّه الجهاز.** لو ضاعوا مش هتعرف تحدّث التطبيق إلا بطلب لجوجل.
+- من غير `key.properties` الـ Release بيتوقّع بمفتاح الـ debug، وده للتجربة بس.
+
+```powershell
+flutter build appbundle
+```
+الملف بيطلع في `build/app/outputs/bundle/release/app-release.aab` وده اللي بيترفع على Play Console.
+
+### البصمات (SHA)
+- **Phone Auth:** ضيف SHA-1 وSHA-256 في Firebase ← Project settings ← Android app، **للمفتاحين**: مفتاح الـ upload (من `keytool -list -v -keystore ...`) ومفتاح **App signing** بتاع جوجل (Play Console ← App integrity).
+- **App Links:** بصمة SHA-256 بتاعة App signing ← `ANDROID_SHA256_CERT_FINGERPRINTS` في `apphosting.yaml`.
+
+### iOS (محتاج Mac)
+- Xcode ← Signing & Capabilities: اختار الـ Team. Push Notifications وAssociated Domains (`applinks:<domain>`) متفعّلين في `Runner.entitlements`.
+- ارفع **APNs Auth Key** في Firebase ← Cloud Messaging.
+- Team ID ← `APPLE_TEAM_ID` في `apphosting.yaml`.
+- `flutter build ipa` وارفعه من Xcode Organizer أو Transporter.
+
+## 8) الإيميلات (تنبيهات الاشتراك)
+
+```powershell
+npx firebase ext:install firebase/firestore-send-email
+```
+اختار collection اسمها `mail` وحط بيانات SMTP (Gmail App Password، أو SendGrid، أو Brevo). من غيرها التنبيهات بتظهر في لوحة الأدمن بس.
+
+## 9) متطلبات المتاجر — ⚠️ لسه ناقصة في الكود
+
+- ⬜ **مسح الحساب من جوه التطبيق:** Apple وGoogle بيرفضوا أي تطبيق بيعمل حسابات من غيره. وكمان Google Play بيطلب **لينك على الويب** لطلب المسح.
+- ⬜ **سياسة الخصوصية:** لينك عام إجباري في المتجرين. لازم يذكر رقم الموبايل، والصورة، واللوكيشن في الخلفية (إشعارات القرب)، والإشعارات.
+- ⬜ **أيقونة التطبيق:** لسه أيقونة Flutter الافتراضية.
+- ⬜ **Play Console ← Data safety** و**App Store ← Privacy nutrition labels**: البيانات اللي بنجمعها (الموبايل، الاسم، الصورة، اللوكيشن، سجل الزيارات).
+- ⬜ **تصريح Background location** في Play Console مع فيديو قصير (التفاصيل في [firebase-setup.md](firebase-setup.md)).
+- ⬜ **حساب تجربة للمراجعين:** رقم موبايل تجريبي في Authentication ← Phone ← Phone numbers for testing، واكتبه في ملاحظات المراجعة.
+
+## 10) التجربة قبل الإطلاق
+
+على موبايل حقيقي ومشروع حقيقي، الدورة الكاملة:
+1. Login برقم حقيقي (SMS) وإكمال البيانات بصورة.
+2. Scan لبوستر QR مطبوع من جوه الفرع ← ختم. ومن برّه الفرع ← رسالة "إنت بعيد".
+3. طلب من المنيو ← اللوحة تسمع الصوت ← "اتسلّم" ← نقطتين + إشعار.
+4. الوصول لـ 10 أختام ← QR الصرف ← الكاشير يعمل Scan من اللوحة على HTTPS.
+5. إشعار القرب: اقفل التطبيق وامشي ناحية الفرع.
+6. إعلان من الأدمن بصورة ولينك ← الضغط عليه ← "اتفتح" يزيد.
+7. اشتراك قرّب يخلص ← إيميل صاحب البراند.
+
+## 11) بعد الإطلاق
+
+- **Firebase ← Usage and billing:** راقب الاستهلاك أول أسبوع.
+- **Functions ← Logs:** أي `error` في `stampCard` أو `createOrder`.
+- **Crashlytics** (اختياري): للأعطال في التطبيق.
+- **App Check** (يُنصح بيه): بيمنع إن حد ينادي الـ Functions من برّه التطبيق. محتاج Play Integrity وApp Attest وتفعيل في الكود.
+- **Backups:** Firestore ← Disaster recovery ← فعّل Point-in-time recovery أو Scheduled backups.

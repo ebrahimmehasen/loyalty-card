@@ -32,6 +32,7 @@
 
 ## مرجع
 - البلان الكامل (نظام التصميم، إشعارات القرب، البرومبتات بالترتيب): `docs/Loyalty-Card-Plan.md`
+- الرفع الحقيقي (Firebase، App Hosting، المتاجر، اللي لسه ناقص): `docs/launch-checklist.md`
 
 ## Git
 - الريبو Public على GitHub. أي تغيير يتعمله commit ويترفع (push) على طول.

@@ -8,10 +8,11 @@ import { connectStorageEmulator, getStorage, type FirebaseStorage } from "fireba
 
 /**
  * Firebase في المتصفح (لوحة الفرع/البراند). الصلاحيات كلها في firestore.rules.
- * في التطوير بيتوصّل بالـ Emulator لحد ما المشروع الحقيقي يتعمل
- * (NEXT_PUBLIC_USE_EMULATORS=false + قيم NEXT_PUBLIC_FIREBASE_*).
+ * التطوير (next dev) ← Emulator. الـ production build ← المشروع الحقيقي (قيم NEXT_PUBLIC_FIREBASE_*).
+ * NEXT_PUBLIC_USE_EMULATORS=true/false بيغيّر الافتراضي ده.
  */
-const useEmulators = process.env.NEXT_PUBLIC_USE_EMULATORS !== "false";
+const emulatorFlag = process.env.NEXT_PUBLIC_USE_EMULATORS;
+const useEmulators = emulatorFlag ? emulatorFlag !== "false" : process.env.NODE_ENV !== "production";
 
 const config = useEmulators
   ? { apiKey: "demo-key", authDomain: "demo-loyalty.firebaseapp.com", projectId: "demo-loyalty", storageBucket: "demo-loyalty.appspot.com" }
