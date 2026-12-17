@@ -87,5 +87,19 @@
 	<string>بنستخدم مكانك وقت الـ Scan بس، عشان نتأكد إنك جوه الفرع والكارت يتعلّم</string>
 	<key>FlutterDeepLinkingEnabled</key>
 	<true/>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>firebase-phone-auth</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<!-- Encoded App ID بتاع Firebase iOS: لازم لـ reCAPTCHA في تسجيل الدخول برقم الموبايل -->
+				<string>app-1-287612274513-ios-78053f68d74941b642f570</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

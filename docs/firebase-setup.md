@@ -24,19 +24,12 @@ cd apps/mobile && flutter run --dart-define=FAKE_LOCATION=30.0444,31.2357
 ## لما نجهّز مشروع Firebase حقيقي
 > الترتيب الكامل للرفع (المشروع، الـ deploy، أول أدمن، App Hosting، المتاجر) في [launch-checklist.md](launch-checklist.md). الجزء ده فيه تفاصيل كل خدمة.
 
-1. اعمل مشروع في [Firebase Console](https://console.firebase.google.com) وفعّل:
-   - Authentication → Sign-in method → **Phone** (العملاء) و**Email/Password** (موظفين اللوحة)
-   - Firestore، Storage
-2. حط الـ project id في `.firebaserc`.
-3. من `apps/mobile`:
-   ```bash
-   dart pub global activate flutterfire_cli
-   flutterfire configure --project=<project-id> --platforms=android,ios
-   ```
-   ده بيبدّل `lib/firebase_options.dart` (وبعدها غيّر `isPlaceholder` لـ `false` لو لسه موجود) ويضيف `google-services.json` و`GoogleService-Info.plist`.
+1. ✅ المشروع `loyalty-404legend` اتعمل، وفيه Phone وEmail/Password وFirestore (`europe-west1`). Storage لسه (محتاج Blaze).
+2. ✅ `.firebaserc` بيشاور عليه.
+3. ✅ `lib/firebase_options.dart` فيه إعدادات التطبيقات (من `firebase apps:sdkconfig`، من غير flutterfire). التطبيق بيتهيّأ من الـ Dart فمش محتاجين `google-services.json` ولا `GoogleService-Info.plist`.
 4. **Android:** ضيف بصمات SHA-1 وSHA-256 للتطبيق في إعدادات المشروع (لازمة للـ Phone Auth وPlay Integrity):
    `cd android && ./gradlew signingReport`
-5. **iOS:** ارفع APNs Auth Key في Project Settings → Cloud Messaging، وضيف `REVERSED_CLIENT_ID` من `GoogleService-Info.plist` كـ URL Scheme في Xcode (للـ reCAPTCHA fallback).
+5. **iOS:** ارفع APNs Auth Key في Project Settings → Cloud Messaging. الـ URL Scheme بتاع الـ reCAPTCHA (Encoded App ID) ✅ موجود في `Info.plist`.
 6. للتجربة من غير SMS حقيقي: Authentication → Phone → **Phone numbers for testing**.
 7. شغّل على المشروع الحقيقي: `flutter run --dart-define=USE_EMULATORS=false`
 8. ارفع القواعد والـ Functions والـ Indexes: `npx firebase deploy --only firestore,storage,functions`

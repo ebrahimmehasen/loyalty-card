@@ -15,8 +15,12 @@ FirebaseFunctions appFunctions() => FirebaseFunctions.instanceFor(region: functi
 /// بيشغّل Firebase، ولو في وضع التطوير بيوصّله بالـ Emulators
 /// (البورتات نفسها اللي في firebase.json).
 Future<void> initFirebase() async {
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  if (!Env.useEmulators) return;
+  if (!Env.useEmulators) {
+    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    return;
+  }
+  // على الـ Emulator لازم نفس الـ project id بتاع الداتا التجريبية (demo-loyalty)
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.emulator);
 
   final host = Env.emulatorHost;
   await FirebaseAuth.instance.useAuthEmulator(host, 9099);

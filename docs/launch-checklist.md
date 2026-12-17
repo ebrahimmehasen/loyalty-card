@@ -11,9 +11,9 @@
 
 | الحاجة | ليه | الحالة |
 |---|---|---|
-| حساب Google لمشروع Firebase | كل الـ Backend | ⬜ |
+| حساب Google لمشروع Firebase | كل الـ Backend | ✅ |
 | كارت بنكي لخطة **Blaze** | Cloud Functions وCloud Scheduler وApp Hosting مش بيشتغلوا على الخطة المجانية. الاستخدام الصغير غالباً تحت الحد المجاني | ⬜ |
-| **دومين** (مثلاً `card.yourbrand.com`) | روابط الـ QR واللوحة. لازم يتحط في التطبيق **قبل** أول رفع | ⬜ |
+| **دومين** | روابط الـ QR واللوحة: `loyalty.404legend.space` | ✅ |
 | حساب **Google Play Console** (25 دولار مرة واحدة) | رفع أندرويد | ⬜ |
 | حساب **Apple Developer** (99 دولار في السنة) + جهاز Mac | رفع iOS | ⬜ |
 | موبايل أندرويد حقيقي (وآيفون لو متاح) | تجربة الكاميرا والـ GPS والإشعارات وإشعارات القرب | ⬜ |
@@ -25,17 +25,21 @@
 - ✅ **استضافة الويب:** Firebase App Hosting (`apps/web/apphosting.yaml`).
 - ✅ **الدومين:** `loyalty.404legend.space` (Subdomain من `404legend.space`). اتحط في كل الأماكن اللي في خطوة 6.
 
-## 2) مشروع Firebase
+## 2) مشروع Firebase — `loyalty-404legend`
 
-1. [Firebase Console](https://console.firebase.google.com) ← Add project. اقفل Google Analytics لو مش محتاجه.
-2. حوّل المشروع لـ **Blaze** (Usage and billing). حط **Budget alert** (مثلاً 10 دولار) عشان يوصلك إيميل لو الاستهلاك زاد.
-3. **Firestore** ← Create database ← المنطقة `eur3` أو `europe-west1` (قريبة من الـ Functions) ← Production mode.
-4. **Storage** ← Get started (نفس المنطقة).
-5. **Authentication** ← Sign-in method:
-   - **Phone** (العملاء).
-   - **Email/Password** (الموظفين).
-   - Settings ← Authorized domains: ضيف الدومين بتاعك.
-6. اربط الريبو بالمشروع: غيّر `default` في `.firebaserc` لـ project id بتاعك.
+[Console](https://console.firebase.google.com/project/loyalty-404legend/overview)
+
+1. ✅ المشروع `loyalty-404legend` (اسمه Loyalty Card)، من غير Google Analytics. وهو الـ `default` في `.firebaserc`.
+2. ✅ التطبيقات: Android `com.loyaltycard.loyalty_card`، iOS `com.loyaltycard.loyaltyCard`، وWeb. إعداداتهم في `apps/mobile/lib/firebase_options.dart`.
+3. ✅ **Firestore** في `europe-west1` (جنب الـ Functions)، والقواعد والـ Indexes اترفعوا.
+4. ✅ **Authentication:** Email/Password (الموظفين) وPhone (العملاء).
+   - ⚠️ من غير Billing، الـ SMS حدّه **10 رسايل في اليوم**.
+   - ⬜ Settings ← Authorized domains: ضيف `loyalty.404legend.space` بعد ما الدومين يشتغل.
+   - ⬜ قبل تجربة رقم حقيقي على أندرويد: ضيف بصمة SHA-1 و SHA-256 للتطبيق (خطوة 7) وإلا الـ SMS هيفشل.
+5. ⬜ حوّل المشروع لـ **Blaze** (Usage and billing ← Modify plan) وحط **Budget alert** (مثلاً 10 دولار). لازم لـ:
+   - **Cloud Functions** (كل منطق النقط والطلبات) وCloud Scheduler.
+   - **Storage** (الصور): ✅ بعد Blaze ← Storage ← Get started ← `europe-west1`.
+   - **App Hosting** (الموقع واللوحة).
 
 ## 3) الـ Backend (القواعد والـ Functions)
 
@@ -53,7 +57,7 @@ npm run deploy:backend
 
 ```powershell
 gcloud auth application-default login
-npm run make-admin -- --project <project-id> --email you@example.com --name "اسمك"
+npm run make-admin -- --project loyalty-404legend --email you@example.com --name "اسمك"
 ```
 
 بيطبع لينك تعيين الباسورد. بعدها ادخل على `/dashboard` ← هيحوّلك على `/admin`، ومن هناك تعمل البراندات والفروع والموظفين.
@@ -92,12 +96,9 @@ npm run make-admin -- --project <project-id> --email you@example.com --name "ا�
 ## 7) التطبيق
 
 ### Firebase في التطبيق
-```powershell
-cd apps/mobile
-dart pub global activate flutterfire_cli
-flutterfire configure --project=<project-id> --platforms=android,ios
-```
-بعدها في `lib/firebase_options.dart` خلّي `isPlaceholder = false`. الـ Release build بعدها بيكلّم المشروع الحقيقي لوحده (الـ Emulator في الـ Debug بس).
+✅ `lib/firebase_options.dart` فيه إعدادات `loyalty-404legend` (Android وiOS وWeb).
+- **Release build:** بيكلّم المشروع الحقيقي.
+- **Debug:** بيكلّم الـ Emulator (`demo-loyalty`) زي الأول. عشان تجرّب Debug على المشروع الحقيقي: `flutter run --dart-define=USE_EMULATORS=false`.
 
 ### توقيع أندرويد (✅ الإعداد جاهز)
 ```powershell

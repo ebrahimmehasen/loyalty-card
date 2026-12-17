@@ -55,7 +55,7 @@
 - **UI library:** `package:material_ui/material_ui.dart` مش `package:flutter/material.dart` (Material اتفصل عن Flutter، والمكتبات بقت بتستخدم `material_ui`). أي import جديد يبقى من `material_ui`.
 - State: Riverpod 3. Routing: go_router في `lib/router.dart` (الـ redirect حسب `authStatusProvider`).
 - النصوص في `lib/l10n/app_ar.arb` (الأساس) و`app_en.arb`. بعد التعديل: `flutter gen-l10n`.
-- Firebase بيشتغل على الـ Emulator لحد ما المشروع الحقيقي يتعمل. التفاصيل: `docs/firebase-setup.md`.
+- مشروع Firebase الحقيقي `loyalty-404legend` (`firebase_options.dart`، و`default` في `.firebaserc`). الـ Debug بيكلّم الـ Emulator (`demo-loyalty`) إلا لو `--dart-define=USE_EMULATORS=false`، والـ Release بيكلّم المشروع الحقيقي. التفاصيل: `docs/firebase-setup.md` و`docs/launch-checklist.md`.
 - `PendingBranchTokenStore` بيحفظ qrToken لو العميل فتح رابط QR قبل الـ Login. الرئيسية بتاخده وتفتح `/stamp/:token`.
 - مسار الـ Scan: `/s/:token` (App Link، بيتحوّل في الـ redirect) أو `/scan` (الكاميرا) ← `/stamp/:token` (`StampScreen`: لوكيشن ← `stampCard` ← أنيميشن أو شاشة خطأ).
 - المحفظة: `features/wallet` (Firestore streams: `walletProvider`، `walletEntryProvider`، `historyProvider`). الكارت `ui/stamp_card_preview.dart` جوه `BrandScope` + `Hero` (`WalletCard`). مسارات: `/card/:cardId` و`/card/:cardId/redeem`.
