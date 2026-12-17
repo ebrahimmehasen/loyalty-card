@@ -29,3 +29,6 @@ service-account*.json
 build/
 *.iml
 .idea/
+
+# Vercel
+.vercel

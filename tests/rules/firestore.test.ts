@@ -312,59 +312,19 @@ describe("orders", () => {
     await assertFails(getDocs(query(collection(fs("customer"), "orders"), where("branchId", "==", "branchA1"))));
   });
 
-  test("customer cancels own pending order only", async () => {
-    await assertSucceeds(updateDoc(doc(fs("customer"), "orders/oA1"), { status: "cancelled", updatedAt: serverTimestamp() }));
-    await assertFails(updateDoc(doc(fs("otherCustomer"), "orders/oA2"), { status: "cancelled", updatedAt: serverTimestamp() }));
-    await assertFails(updateDoc(doc(fs("customer"), "orders/oA1done"), { status: "cancelled", updatedAt: serverTimestamp() }));
-    await assertFails(updateDoc(doc(fs("customer"), "orders/oA2"), { status: "accepted", updatedAt: serverTimestamp() }));
-  });
-
-  test("statusHistory and pointsAwarded are Function-only", async () => {
-    await assertFails(updateDoc(doc(fs("managerA1"), "orders/oA1"), { status: "accepted", pointsAwarded: true }));
-    await assertFails(updateDoc(doc(fs("customer"), "orders/oA1"), { status: "cancelled", statusHistory: [{ status: "cancelled", by: "cust1" }] }));
-  });
-
+  // كل تغيير في الطلب بيعدّي على updateOrderStatus (الانتقالات والنقط اتجرّبت في functions/test/serverApi.test.ts)
   matrix("create order directly (createOrder function only)", [], (w) =>
     setDoc(doc(fs(w), "orders/new"), order("brandA", "branchA1", "cust1"))
   );
-
-  matrix("accept oA1", ["managerA1", "ownerA", "admin"], (w) =>
+  matrix("accept oA1 directly (updateOrderStatus only)", [], (w) =>
     updateDoc(doc(fs(w), "orders/oA1"), { status: "accepted", updatedAt: serverTimestamp() })
   );
-
-  test("staff cannot skip to completed", async () => {
-    await assertFails(updateDoc(doc(fs("managerA1"), "orders/oA1"), { status: "completed" }));
-  });
-
-  test("staff cannot reopen a completed order", async () => {
-    await assertFails(updateDoc(doc(fs("managerA1"), "orders/oA1done"), { status: "pending" }));
-    await assertFails(updateDoc(doc(fs("managerA1"), "orders/oA1done"), { status: "cancelled" }));
-  });
-
-  test("staff cannot change total or pointsAwarded", async () => {
+  matrix("customer cancel directly (updateOrderStatus only)", [], (w) =>
+    updateDoc(doc(fs(w), "orders/oA1"), { status: "cancelled", updatedAt: serverTimestamp() })
+  );
+  test("nobody writes totals or points", async () => {
     await assertFails(updateDoc(doc(fs("managerA1"), "orders/oA1"), { total: 1 }));
     await assertFails(updateDoc(doc(fs("ownerA"), "orders/oA1"), { pointsAwarded: true }));
-  });
-
-  test("full staff flow pending → accepted → ready → completed", async () => {
-    const ref = doc(fs("managerA1"), "orders/oA1");
-    await assertSucceeds(updateDoc(ref, { status: "accepted" }));
-    await assertSucceeds(updateDoc(ref, { status: "ready" }));
-    await assertSucceeds(updateDoc(ref, { status: "completed" }));
-  });
-
-  test("customer cancels own pending order", async () => {
-    await assertSucceeds(updateDoc(doc(fs("customer"), "orders/oA1"), { status: "cancelled" }));
-  });
-  test("customer cannot complete own order", async () => {
-    await assertFails(updateDoc(doc(fs("customer"), "orders/oA1"), { status: "completed" }));
-  });
-  test("customer cannot cancel after accepted", async () => {
-    await assertSucceeds(updateDoc(doc(fs("managerA1"), "orders/oA1"), { status: "accepted" }));
-    await assertFails(updateDoc(doc(fs("customer"), "orders/oA1"), { status: "cancelled" }));
-  });
-  test("other customer cannot cancel", async () => {
-    await assertFails(updateDoc(doc(fs("otherCustomer"), "orders/oA1"), { status: "cancelled" }));
   });
 
   test("manager lists only own branch orders", async () => {

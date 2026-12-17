@@ -12,10 +12,13 @@ setGlobalOptions({ region: "europe-west1", maxInstances: 10 });
 export { stampCard } from "./stamp/stampCard.js";
 export { createRedeemCode, redeemReward } from "./reward/redeem.js";
 export { createOrder } from "./order/createOrder.js";
-export { onOrderUpdated } from "./order/onOrderUpdated.js";
+export { updateOrderStatus } from "./order/updateOrderStatus.js";
+// مفيش triggers: اللوحة بتنادي updateOrderStatus وsendCampaign. كده نفس الكود شغال كـ Cloud Functions
+// أو من API الموقع (apps/web/src/app/api/fn) من غير Blaze. onOrderUpdated وonCampaignCreated لسه
+// موجودين في ملفاتهم (المنطق والتستات) بس مش متصدّرين عشان مايتنفّذوش مرتين.
 export { onNearBranch } from "./nearby/onNearBranch.js";
 export { deleteAccount } from "./account/deleteAccount.js";
-export { onCampaignCreated, dispatchScheduledCampaigns, campaignOpened } from "./campaign/sendCampaign.js";
+export { sendCampaign, dispatchScheduledCampaigns, campaignOpened } from "./campaign/sendCampaign.js";
 export {
   adminCreateBrand,
   adminSetBrandOwner,

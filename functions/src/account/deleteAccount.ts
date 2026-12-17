@@ -82,7 +82,15 @@ export const deleteAccount = onCall(async (request) => {
     if (!request.auth) throw new DeleteAccountError("UNAUTHENTICATED");
     return await deleteAccountLogic(getFirestore(), request.auth.uid, request.auth.token as AuthClaims, {
       auth: getAuth(),
-      removeFiles: (uid) => getStorage().bucket().deleteFiles({ prefix: `users/${uid}/` }),
+      removeFiles: async (uid) => {
+        try {
+          await getStorage().bucket().deleteFiles({ prefix: `users/${uid}/` });
+        } catch (e) {
+          // المشروع لسه ملوش Storage (من غير Blaze): مفيش صور أصلاً تتمسح
+          if ((e as { code?: number }).code !== 404) throw e;
+          logger.warn("deleteAccount: no storage bucket, skipped files", { uid });
+        }
+      },
     });
   } catch (e) {
     if (e instanceof DeleteAccountError) {

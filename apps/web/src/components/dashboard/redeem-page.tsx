@@ -1,12 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { httpsCallable } from "firebase/functions";
 import jsQR from "jsqr";
 import { Button, Spinner } from "@/components/ui/button";
 import { cairoDate, cairoDayStart, relativeTime } from "@/lib/cairo";
 import { cn } from "@/lib/cn";
-import { firebaseClient } from "@/lib/firebase-client";
+import { callFn } from "@/lib/firebase-client";
 import { PageHeader, useCurrentBranch, useCurrentBrand } from "./brand-frame";
 import { CustomerAvatar } from "./customer-avatar";
 import { useBranchEvents } from "./data";
@@ -60,8 +59,7 @@ export function RedeemPage() {
       lastCode.current = { code, at: Date.now() };
       setBusy(true);
       try {
-        const fn = httpsCallable<{ code: string; branchId: string }, RedeemResult>(firebaseClient().functions, "redeemReward");
-        const { data } = await fn({ code, branchId: branch.id });
+        const data = await callFn<{ code: string; branchId: string }, RedeemResult>("redeemReward", { code, branchId: branch.id });
         setOutcome({ ok: true, result: data });
       } catch (e) {
         const err = e as { code?: string; details?: { code?: string } };

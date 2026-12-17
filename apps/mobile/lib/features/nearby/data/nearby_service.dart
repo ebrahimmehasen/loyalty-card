@@ -173,7 +173,7 @@ Future<void> nearbyGeofenceCallback(GeofenceCallbackParams params) async {
     if (params.event != GeofenceEvent.enter) return;
 
     for (final g in params.geofences.where((g) => g.id.startsWith(_branchPrefix))) {
-      await appFunctions().httpsCallable('onNearBranch').call<Object?>({
+      await appCallable('onNearBranch').call<Object?>({
         'branchId': g.id.substring(_branchPrefix.length),
         if (at != null) 'lat': at.lat,
         if (at != null) 'lng': at.lng,

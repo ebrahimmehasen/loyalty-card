@@ -183,7 +183,11 @@ Cloud Scheduler كل يوم 9 الصبح بتوقيت القاهرة (`functions
    - الأسعار والأسماء من `menus/{branchId}/items` على السيرفر. أي سعر أو total جاي من التطبيق بيتجاهل.
    - أخطاء (`details.code`): `PROFILE_REQUIRED`، `INVALID_INPUT`، `BRANCH_INACTIVE` (الفرع مقفول أو الاشتراك خلص)، `BRANCH_CLOSED` (برّه مواعيد الفرع بتوقيت القاهرة)، `ITEM_UNAVAILABLE` (+ `itemIds`, `names`: صنف مش متاح أو قسمه مش متاح أو مش موجود)، `TOO_MANY_OPEN_ORDERS` (أقصى 3 طلبات مفتوحة للعميل).
    - المواعيد: يوم مش موجود أو `null` = مقفول، وفرع من غير مواعيد خالص = فاتح، و`close` قبل `open` = بيعدّي نص الليل (07:00 → 02:00).
-2. **`onOrderUpdated`** (Firestore trigger) مع كل تغيير في `status`:
+2. **`updateOrderStatus`** (callable): `{ orderId, status }`. محدش بيكتب في الطلب مباشرة (القواعد بتمنع create وupdate).
+   - **الموظف** (super_admin، صاحب البراند، مدير الفرع): لقدّام بس، pending ← accepted/cancelled، accepted ← ready/cancelled، ready ← completed/cancelled.
+   - **العميل:** يلغي طلبه وهو لسه `pending` بس.
+   - أخطاء (`details.code`): `UNAUTHENTICATED`، `INVALID_ARGUMENT`، `NOT_FOUND`، `PERMISSION_DENIED`، `INVALID_TRANSITION`. التحقق والكتابة في Transaction، فلو اتنين داسوا في نفس اللحظة واحد بس اللي بيعدّي.
+   - بعد الكتابة بينادي `handleOrderUpdate` (`functions/src/order/onOrderUpdated.ts`)، اللي بيعمل التالي:
    - يضيف سطر في `statusHistory`.
    - **`completed`**: في Transaction، لو `pointsAwarded` لسه false: **+2** على الكارت (ولو مفيش كارت بيتعمل)، و`stampEvent` نوعه `order` بـ `points: 2` و`orderId`، و`pointsAwarded = true`. **مش** بيلمس `lastScanDate`، يعني الطلب مش بيتحسب في "ختم واحد في اليوم" بتاع الـ Scan.
    - **`cancelled`**: مفيش نقط.
@@ -196,10 +200,10 @@ Cloud Scheduler كل يوم 9 الصبح بتوقيت القاهرة (`functions
 
 قراءة/إنشاء: super_admin أي حاجة، موظفين البراند لـ `scope = brand` بتاع براندهم. `status` و`sentAt` و`stats` بتتكتب من Function بس.
 
-#### إرسال حملة البراند (`onCampaignCreated`) — برومبت 8
+#### إرسال حملة البراند (`sendCampaign`) — برومبت 8
 اللوحة بتعمل `create` لمستند فيه `scope: "brand"` بس (القواعد: `title` 1–65، `body` 1–180، `segment` صح، `inactive.days` من 1 لـ 365، `createdBy` = اللي عامل Login، `createdAt` = وقت السيرفر، ومن غير `scheduledAt/status/sentAt/stats`). الحملة بتتبعت على طول، ومحدش يعدّلها أو يمسحها بعد ما الـ Function تمسكها.
 
-الـ Function (Trigger على الإنشاء) جوه Transaction بتتأكد إنها ماتبعتتش قبل كده، وبعدين:
+بعد الإنشاء اللوحة بتنادي **`sendCampaign {campaignId}`** (callable: اللي عمل الحملة بس، `createdBy`). جوه Transaction بتتأكد إنها ماتبعتتش قبل كده ومش مجدولة لبعدين، وبعدين:
 - نص غلط ← `status: failed, error: INVALID`
 - البراند بعت حملتين النهارده بتوقيت القاهرة ← `status: failed, error: DAILY_LIMIT` (`MAX_BRAND_CAMPAIGNS_PER_DAY = 2`)
 - غير كده ← `status: sent, sentAt` وبعدين بتبعت لكل عميل في الشريحة موافق على الإشعارات (`notificationsOptIn`) وعنده جهاز، على قناة `offers` و`data: {type: "campaign", campaignId, brandId, cardId}` (الضغط بيفتح الكارت). في الآخر بتكتب `stats.sent` (اللي وصل) و`stats.targeted` (عدد الأجهزة).
@@ -210,7 +214,7 @@ Indexes: `campaigns (scope, brandId, createdAt)` للسجل، و`campaigns (bran
 #### إعلانات الأدمن (`scope: "global"`) — برومبت 9
 - **الجمهور:** من غير `brandId` ← كل العملاء (`users` بـ `role: customer` و`notificationsOptIn`)، والشريحة لازم `all`. مع `brandId` ← عملاء البراند بالشريحة.
 - مفيش حد يومي (الحد للبراند بس). `image` لازم HTTPS (أو Storage Emulator وإحنا على الـ Emulator)، و`link` مسار جوه التطبيق (`/order`) أو HTTPS.
-- **مجدول:** `status: "scheduled"` + `scheduledAt` ← الـ Trigger بيسيبه، و`dispatchScheduledCampaigns` (كل 5 دقايق) بيبعت اللي ميعاده جه. الأدمن يلغيه بالمسح قبل ما يتبعت.
+- **مجدول:** `status: "scheduled"` + `scheduledAt` ← اللوحة مابتناديش `sendCampaign`، والـ cron (`/api/cron/dispatch-campaigns` كل 5 دقايق) بيبعت اللي ميعاده جه. الأدمن يلغيه بالمسح قبل ما يتبعت.
 - **اتفتح:** التطبيق بينادي `campaignOpened {campaignId}` لما العميل يدوس على الإشعار. بيتحسب مرة واحدة لكل عميل (`campaigns/{id}/opens/{uid}`) ويزوّد `stats.opened`. بعدها التطبيق بيفتح `link` (أو الكارت).
 
 ### `notificationLog/{uid}_{brandId}_{YYYY-MM-DD}`

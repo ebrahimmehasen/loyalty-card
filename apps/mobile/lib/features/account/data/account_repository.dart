@@ -12,13 +12,12 @@ class DeleteAccountException implements Exception {
 
 /// مسح الحساب بيحصل في الـ Function (deleteAccount): البيانات والصور وحساب الـ Auth.
 class AccountRepository {
-  AccountRepository(this._functions);
-  final FirebaseFunctions _functions;
+  AccountRepository(this._call);
+  final CallableFactory _call;
 
   Future<void> deleteAccount() async {
     try {
-      await _functions
-          .httpsCallable('deleteAccount', options: HttpsCallableOptions(timeout: const Duration(seconds: 60)))
+      await _call('deleteAccount', options: HttpsCallableOptions(timeout: const Duration(seconds: 60)))
           .call<Object?>();
     } on FirebaseFunctionsException catch (e) {
       if (e.code == 'unavailable' || e.code == 'deadline-exceeded') {
@@ -33,4 +32,4 @@ class AccountRepository {
   }
 }
 
-final accountRepositoryProvider = Provider((ref) => AccountRepository(appFunctions()));
+final accountRepositoryProvider = Provider((ref) => AccountRepository(appCallable));

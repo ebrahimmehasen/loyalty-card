@@ -3,7 +3,7 @@
 import { getApp, getApps, initializeApp, type FirebaseApp } from "firebase/app";
 import { connectAuthEmulator, getAuth, type Auth } from "firebase/auth";
 import { connectFirestoreEmulator, getFirestore, type Firestore } from "firebase/firestore";
-import { connectFunctionsEmulator, getFunctions, type Functions } from "firebase/functions";
+import { connectFunctionsEmulator, getFunctions, httpsCallableFromURL, type Functions } from "firebase/functions";
 import { connectStorageEmulator, getStorage, type FirebaseStorage } from "firebase/storage";
 
 /**
@@ -44,4 +44,13 @@ export function firebaseClient() {
   }
   cached = { app, auth, db, storage, functions };
   return cached;
+}
+
+/**
+ * بينادي منطق السيرفر من API الموقع نفسه (/api/fn/<name>) بنفس بروتوكول Firebase callable.
+ * الأخطاء بنفس شكل httpsCallable: err.code ("functions/not-found") وerr.details.code.
+ */
+export async function callFn<I, O>(name: string, data: I): Promise<O> {
+  const fn = httpsCallableFromURL<I, O>(firebaseClient().functions, `${window.location.origin}/api/fn/${name}`);
+  return (await fn(data)).data;
 }

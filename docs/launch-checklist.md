@@ -12,7 +12,7 @@
 | الحاجة | ليه | الحالة |
 |---|---|---|
 | حساب Google لمشروع Firebase | كل الـ Backend | ✅ |
-| كارت بنكي لخطة **Blaze** | Cloud Functions وCloud Scheduler وApp Hosting مش بيشتغلوا على الخطة المجانية. الاستخدام الصغير غالباً تحت الحد المجاني | ⬜ |
+| ~~كارت بنكي لخطة **Blaze**~~ | مش لازم دلوقتي: منطق السيرفر شغال من الموقع على Vercel (خطوة 5). لسه لازم للصور (Storage) ولأكتر من 10 SMS في اليوم | ⬜ |
 | **دومين** | روابط الـ QR واللوحة: `loyalty.404legend.space` | ✅ |
 | حساب **Google Play Console** (25 دولار مرة واحدة) | رفع أندرويد | ⬜ |
 | حساب **Apple Developer** (99 دولار في السنة) + جهاز Mac | رفع iOS | ⬜ |
@@ -22,7 +22,7 @@
 
 - ✅ **اسم التطبيق على الموبايل:** `Loyalty Card` (Android: `AndroidManifest.xml`، iOS: `Info.plist`). جوه التطبيق النصوص لسه عربي أولاً.
 - ✅ **الـ Package ID** (مايتغيّرش بعد أول رفع): Android `com.loyaltycard.loyalty_card`، iOS `com.loyaltycard.loyaltyCard`.
-- ✅ **استضافة الويب:** Firebase App Hosting (`apps/web/apphosting.yaml`).
+- ✅ **استضافة الويب + منطق السيرفر:** Vercel (مشروع `loyalty-card`، Root `apps/web`). `apphosting.yaml` لسه موجود لو اتنقلنا لـ Firebase App Hosting بعد Blaze.
 - ✅ **الدومين:** `loyalty.404legend.space` (Subdomain من `404legend.space`). اتحط في كل الأماكن اللي في خطوة 6.
 
 ## 2) مشروع Firebase — `loyalty-404legend`
@@ -36,22 +36,19 @@
    - ⚠️ من غير Billing، الـ SMS حدّه **10 رسايل في اليوم**.
    - ⬜ Settings ← Authorized domains: ضيف `loyalty.404legend.space` بعد ما الدومين يشتغل.
    - ⬜ قبل تجربة رقم حقيقي على أندرويد: ضيف بصمة SHA-1 و SHA-256 للتطبيق (خطوة 7) وإلا الـ SMS هيفشل.
-5. ⬜ حوّل المشروع لـ **Blaze** (Usage and billing ← Modify plan) وحط **Budget alert** (مثلاً 10 دولار). لازم لـ:
-   - **Cloud Functions** (كل منطق النقط والطلبات) وCloud Scheduler.
-   - **Storage** (الصور): ✅ بعد Blaze ← Storage ← Get started ← `europe-west1`.
-   - **App Hosting** (الموقع واللوحة).
+5. ⬜ (اختياري لحد دلوقتي) **Blaze** + **Budget alert**. من غيرها كل حاجة شغالة **ماعدا:**
+   - **Storage:** صور العملاء والمنيو ولوجوهات البراندات. الرفع هيفشل لحد ما Storage يتفعّل (Blaze ← Storage ← Get started ← `europe-west1`). مسح الحساب بيتخطّى الصور لو مفيش Storage.
+   - **SMS:** 10 في اليوم بس.
 
-## 3) الـ Backend (القواعد والـ Functions)
+## 3) الـ Backend (القواعد)
 
 ```powershell
-npx firebase login
-npm run deploy:backend
+node node_modules/firebase-tools/lib/bin/firebase.js deploy --only firestore --project loyalty-404legend
 ```
 
-ده بيرفع `firestore.rules` و`storage.rules` و`firestore.indexes.json` وكل الـ Functions (منطقة `europe-west1`).
-- أول deploy بيفعّل APIs كتير لوحده، وممكن ياخد 5–10 دقايق.
-- الـ Indexes بتتبني في الخلفية. لو صفحة في اللوحة طلّعت خطأ index، استنى شوية.
-- اتأكد إن `subscriptionsDaily` و`dispatchScheduledCampaigns` ظاهرين في Cloud Scheduler.
+ده بيرفع `firestore.rules` و`firestore.indexes.json`. ✅ اتعمل. أي تعديل في القواعد يترفع بنفس الأمر.
+
+منطق السيرفر (النقط والطلبات والمكافآت والحملات) مش Cloud Functions دلوقتي: شغال من الموقع على Vercel (خطوة 5)، فمش محتاج deploy لوحده. لو اتنقلنا لـ Blaze بعدين: `npm run deploy:backend` بيرفع نفس الكود كـ Cloud Functions.
 
 ## 4) أول حساب أدمن
 
@@ -64,18 +61,25 @@ npm run make-admin -- --project loyalty-404legend --email you@example.com --name
 
 > `gcloud` جزء من [Google Cloud CLI](https://cloud.google.com/sdk/docs/install). بديل: Service account key ← `GOOGLE_APPLICATION_CREDENTIALS`، بس **ماترفعوش على GitHub أبداً**.
 
-## 5) لوحة الويب (Firebase App Hosting)
+## 5) الموقع + منطق السيرفر (Vercel)
 
-1. Console ← **App Hosting** ← Create backend.
-2. اربطه بريبو GitHub `loyalty-card`، Branch `main`، **Root directory: `apps/web`**.
-3. اختار (أو اعمل) **Web app** في المشروع. إعداداته بتوصل للـ build لوحدها (`FIREBASE_WEBAPP_CONFIG`)، و`next.config.ts` بيحوّلها لـ `NEXT_PUBLIC_FIREBASE_*`.
-4. أي push على `main` بيعمل deploy أوتوماتيك.
-5. `NEXT_PUBLIC_APP_DOMAIN` في `apps/web/apphosting.yaml` متظبط على `loyalty.404legend.space`. بعد النشر عدّل لينكات المتاجر والبصمات (خطوة 7).
-6. **Custom domain:** App Hosting ← Settings ← **Add custom domain** ← `loyalty.404legend.space`.
-   - Firebase هيديك سجلات DNS للـ Subdomain `loyalty` (غالباً `A` و`TXT`، وساعات `CNAME` للتحقق). انسخها **زي ما هي** من الشاشة.
-   - حطها في المكان اللي بيدير الـ DNS بتاع `404legend.space`: شركة الدومين، أو Vercel لو الـ Nameservers بتاعته متوجّهة لـ Vercel (Vercel ← Domains ← `404legend.space` ← DNS Records).
-   - ماتلمسش سجلات الـ Subdomains التانية (زي `afroegypt`): السجلات الجديدة باسم `loyalty` بس.
-   - استنى لحد ما Firebase يقول **Connected** وشهادة الـ SSL تطلع (من دقايق لـ 24 ساعة).
+✅ مشروع Vercel اسمه `loyalty-card`، مربوط بريبو GitHub، **Root directory: `apps/web`**. أي push على `main` بيعمل deploy أوتوماتيك.
+
+- **منطق السيرفر:** `apps/web/src/app/api/fn/[name]` بينادي نفس كود `functions/src` (بروتوكول Firebase callable)، فالتطبيق واللوحة بينادوه بـ `httpsCallableFromURL`.
+- **المهام المجدولة:** `.github/workflows/cron.yml` (GitHub Actions) بينادي `/api/cron/dispatch-campaigns` كل 5 دقايق و`/api/cron/subscriptions` كل يوم.
+  - ✅ `CRON_SECRET` في Vercel وفي GitHub Secrets (نفس القيمة، عشوائية).
+  - ⬜ GitHub ← Settings ← Secrets ← Actions ← `APP_URL` = رابط الموقع (من غير `/` في الآخر). لحد ما يتحط، الـ workflow بيعدّي من غير ما يعمل حاجة.
+- **متغيّرات البيئة في Vercel:** ✅ إعدادات Firebase بتاعة الويب، و`FIREBASE_PROJECT_ID`، والدومين، ولينكات المتاجر.
+  - ✅ `FIREBASE_SERVICE_ACCOUNT` (Sensitive): مفتاح `firebase-adminsdk-fbsvc@loyalty-404legend.iam.gserviceaccount.com`. **في Vercel بس، عمره ما يترفع على GitHub.** لو اتسرّب: Google Cloud ← IAM ← Service accounts ← Keys ← امسحه واعمل واحد جديد.
+  - ⬜ `NEXT_PUBLIC_SUPPORT_EMAIL` و`NEXT_PUBLIC_OPERATOR_NAME` (لسه placeholders)، و`ANDROID_SHA256_CERT_FINGERPRINTS` و`APPLE_TEAM_ID` (خطوة 7). أي تعديل محتاج Redeploy.
+- **الدومين `loyalty.404legend.space`:** ✅ متضاف في Vercel. ⬜ الـ DNS بتاع `404legend.space` على **Cloudflare**، فضيف هناك (DNS ← Add record):
+  | Type | Name | Content | Proxy |
+  |---|---|---|---|
+  | `CNAME` | `loyalty` | `96791f4b1a7815a7.vercel-dns-017.com` | **DNS only** (السحابة رمادي) |
+  | `TXT` | `_vercel` | `vc-domain-verify=loyalty.404legend.space,6c81963060ee2564e8ee` | — |
+
+  ماتلمسش سجلات الـ Subdomains التانية. لو Vercel غيّر القيم، خدها من Vercel ← Project ← Settings ← Domains.
+- **التطبيق:** الـ Release بيكلّم `https://loyalty.404legend.space/api/fn/...`. لحد ما الدومين يشتغل: `--dart-define=API_BASE=https://<project>.vercel.app`.
 
 تأكد بعد النشر:
 - `https://<domain>/dashboard` بيفتح صفحة الدخول.

@@ -142,7 +142,7 @@ class PushService {
 void _openCampaign(GoRouter router, Map<String, dynamic> d) {
   final id = d['campaignId'];
   if (id is String && id.isNotEmpty) {
-    unawaited(appFunctions().httpsCallable('campaignOpened').call<Object?>({'campaignId': id}).then(
+    unawaited(appCallable('campaignOpened').call<Object?>({'campaignId': id}).then(
           (_) {},
           onError: (Object e) => debugPrint('push: campaignOpened failed $e'),
         ));

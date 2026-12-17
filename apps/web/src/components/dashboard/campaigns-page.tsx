@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import { cairoDayStart, relativeTime } from "@/lib/cairo";
 import { cn } from "@/lib/cn";
-import { firebaseClient } from "@/lib/firebase-client";
+import { callFn, firebaseClient } from "@/lib/firebase-client";
 import {
   CAMPAIGN_BODY_MAX,
   CAMPAIGN_TITLE_MAX,
@@ -62,7 +62,7 @@ export function CampaignsPage() {
     if (!staff) return;
     setSending(true);
     try {
-      await addDoc(collection(firebaseClient().db, "campaigns"), {
+      const ref = await addDoc(collection(firebaseClient().db, "campaigns"), {
         scope: "brand",
         brandId: brand.id,
         title: title.trim(),
@@ -71,6 +71,7 @@ export function CampaignsPage() {
         createdBy: staff.user.uid,
         createdAt: serverTimestamp(),
       });
+      await callFn("sendCampaign", { campaignId: ref.id });
       toast({ tone: "success", title: "الإشعار في الطريق 🚀", description: "هتلاقي النتيجة تحت في السجل" });
       setTitle("");
       setBody("");

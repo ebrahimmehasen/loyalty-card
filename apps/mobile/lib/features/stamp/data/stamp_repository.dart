@@ -72,13 +72,12 @@ class StampResult {
 }
 
 class StampRepository {
-  StampRepository(this._functions);
-  final FirebaseFunctions _functions;
+  StampRepository(this._call);
+  final CallableFactory _call;
 
   Future<StampResult> stamp({required String qrToken, required double lat, required double lng}) async {
     try {
-      final res = await _functions
-          .httpsCallable('stampCard', options: HttpsCallableOptions(timeout: const Duration(seconds: 20)))
+      final res = await _call('stampCard', options: HttpsCallableOptions(timeout: const Duration(seconds: 20)))
           .call<Map<String, dynamic>>({'qrToken': qrToken, 'lat': lat, 'lng': lng});
       return StampResult.fromMap(Map<String, dynamic>.from(res.data));
     } on FirebaseFunctionsException catch (e) {
@@ -87,4 +86,4 @@ class StampRepository {
   }
 }
 
-final stampRepositoryProvider = Provider((_) => StampRepository(appFunctions()));
+final stampRepositoryProvider = Provider((_) => StampRepository(appCallable));

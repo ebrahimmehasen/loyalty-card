@@ -25,9 +25,9 @@ class CartLineInput {
 }
 
 class OrderRepository {
-  OrderRepository(this._db, this._functions);
+  OrderRepository(this._db, this._call);
   final FirebaseFirestore _db;
-  final FirebaseFunctions _functions;
+  final CallableFactory _call;
 
   Stream<List<BranchSummary>> watchBranches() => _db
       .collection('branches')
@@ -67,7 +67,7 @@ class OrderRepository {
 
   Future<String> createOrder({required String branchId, required List<CartLineInput> lines, String? notes}) async {
     try {
-      final res = await _functions.httpsCallable('createOrder').call<Map<String, dynamic>>({
+      final res = await _call('createOrder').call<Map<String, dynamic>>({
         'branchId': branchId,
         'items': [
           for (final l in lines) {'itemId': l.itemId, 'qty': l.qty, if (l.note != null && l.note!.isNotEmpty) 'note': l.note},
@@ -96,12 +96,12 @@ class OrderRepository {
     }
   }
 
-  /// العميل يلغي طلبه وهو لسه pending (القواعد بتمنع أي حاجة تانية)
+  /// العميل يلغي طلبه وهو لسه pending (السيرفر بيرفض أي حاجة تانية)
   Future<void> cancel(String orderId) =>
-      _db.doc('orders/$orderId').update({'status': 'cancelled', 'updatedAt': FieldValue.serverTimestamp()});
+      _call('updateOrderStatus').call<Object?>({'orderId': orderId, 'status': 'cancelled'});
 }
 
-final orderRepositoryProvider = Provider((_) => OrderRepository(FirebaseFirestore.instance, appFunctions()));
+final orderRepositoryProvider = Provider((_) => OrderRepository(FirebaseFirestore.instance, appCallable));
 
 final branchesProvider = StreamProvider<List<BranchSummary>>((ref) => ref.watch(orderRepositoryProvider).watchBranches());
 

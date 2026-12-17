@@ -21,9 +21,9 @@ class RedeemCodeException implements Exception {
 }
 
 class WalletRepository {
-  WalletRepository(this._db, this._functions);
+  WalletRepository(this._db, this._call);
   final FirebaseFirestore _db;
-  final FirebaseFunctions _functions;
+  final CallableFactory _call;
 
   /// كل كروت العميل، آخر زيارة الأول (Realtime)
   Stream<List<LoyaltyCard>> watchCards(String uid) => _db
@@ -50,7 +50,7 @@ class WalletRepository {
 
   Future<RedeemCode> createRedeemCode(String cardId) async {
     try {
-      final res = await _functions.httpsCallable('createRedeemCode').call<Map<String, dynamic>>({'cardId': cardId});
+      final res = await _call('createRedeemCode').call<Map<String, dynamic>>({'cardId': cardId});
       final m = Map<String, dynamic>.from(res.data);
       return RedeemCode(
         qr: m['qr'] as String,
@@ -67,7 +67,7 @@ class WalletRepository {
   }
 }
 
-final walletRepositoryProvider = Provider((_) => WalletRepository(FirebaseFirestore.instance, appFunctions()));
+final walletRepositoryProvider = Provider((_) => WalletRepository(FirebaseFirestore.instance, appCallable));
 
 String? _uid(Ref ref) => ref.watch(authStateProvider).value?.uid;
 

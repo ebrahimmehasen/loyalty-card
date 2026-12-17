@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "prebuild": "npm --prefix ../../functions run build",
+    "predev": "npm --prefix ../../functions run build"
   },
   "dependencies": {
     "firebase": "^13.5.1",

@@ -23,4 +23,8 @@ abstract final class Env {
   static const String appDomain = String.fromEnvironment('APP_DOMAIN', defaultValue: 'loyalty.404legend.space');
 
   static Uri get privacyUrl => Uri.https(appDomain, '/privacy');
+
+  /// منطق السيرفر (النقط والطلبات والمكافآت) على API الموقع: `<apiBase>/api/fn/<name>`.
+  /// غيّره بـ --dart-define=API_BASE=https://xxx.vercel.app لحد ما الدومين يشتغل.
+  static const String apiBase = String.fromEnvironment('API_BASE', defaultValue: 'https://$appDomain');
 }

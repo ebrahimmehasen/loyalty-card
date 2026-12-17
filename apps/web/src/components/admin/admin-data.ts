@@ -1,9 +1,8 @@
 "use client";
 
 import { collection, doc, limit, onSnapshot, orderBy, query, where, type Timestamp } from "firebase/firestore";
-import { httpsCallable } from "firebase/functions";
 import { as, db, liveQuery, useLive, type BranchDoc, type BranchPrivateDoc, type CardDoc, type CampaignDoc } from "@/components/dashboard/data";
-import { firebaseClient } from "@/lib/firebase-client";
+import { callFn } from "@/lib/firebase-client";
 
 /** بيانات لوحة الأدمن (super_admin بيقرا كل حاجة حسب firestore.rules) */
 
@@ -120,7 +119,7 @@ export interface StaffResult {
 }
 
 export function callAdmin<I, O>(name: string) {
-  return async (input: I): Promise<O> => (await httpsCallable<I, O>(firebaseClient().functions, name)(input)).data;
+  return (input: I): Promise<O> => callFn<I, O>(name, input);
 }
 
 export const ADMIN_ERRORS: Record<string, string> = {

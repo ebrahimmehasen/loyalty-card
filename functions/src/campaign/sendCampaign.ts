@@ -190,6 +190,27 @@ export const onCampaignCreated = onDocumentCreated("campaigns/{campaignId}", asy
   await sendCampaignLogic(event.data!.ref.firestore, event.params.campaignId, fcmSender);
 });
 
+/**
+ * اللوحة بتعمل الحملة في Firestore (القواعد بتتحقق منها) وبعدها بتنادي ده عشان تتبعت،
+ * بدل onCampaignCreated (من غير triggers = من غير Blaze). sendCampaignLogic عليها قفل،
+ * فلو اتنادت مرتين أو الحملة مجدولة لسه، مش هتتبعت مرتين.
+ */
+export async function sendCampaignNowLogic(db: Firestore, uid: string, data: unknown, send: PushSender, now = new Date()) {
+  const campaignId = (data as { campaignId?: unknown })?.campaignId;
+  if (typeof campaignId !== "string" || !campaignId || campaignId.length > 128 || campaignId.includes("/")) {
+    throw new HttpsError("invalid-argument", "INVALID_ARGUMENT", { code: "INVALID_ARGUMENT" });
+  }
+  const snap = await db.doc(`campaigns/${campaignId}`).get();
+  // اللي عمل الحملة بس (القواعد بتجبر createdBy = اللي عامل Login)
+  if (!snap.exists || snap.get("createdBy") !== uid) throw new HttpsError("not-found", "NOT_FOUND", { code: "NOT_FOUND" });
+  return sendCampaignLogic(db, campaignId, send, now);
+}
+
+export const sendCampaign = onCall(async (req) => {
+  if (!req.auth) throw new HttpsError("unauthenticated", "UNAUTHENTICATED");
+  return sendCampaignNowLogic(getFirestore(), req.auth.uid, req.data, fcmSender);
+});
+
 /** الحملات المجدولة اللي ميعادها جه */
 export async function dispatchScheduledLogic(db: Firestore, send: PushSender, now = new Date()): Promise<number> {
   const due = await db

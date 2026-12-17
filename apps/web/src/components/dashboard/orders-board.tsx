@@ -1,12 +1,11 @@
 "use client";
 
 import { useState, type DragEvent } from "react";
-import { doc, serverTimestamp, updateDoc } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import { cairoDayStart, formatEgp, formatTime, relativeTime } from "@/lib/cairo";
 import { cn } from "@/lib/cn";
-import { firebaseClient } from "@/lib/firebase-client";
+import { callFn } from "@/lib/firebase-client";
 import { EmptyState, PageHeader, useCurrentBranch } from "./brand-frame";
 import type { OrderDoc, OrderStatus } from "./data";
 import { Icon } from "./icons";
@@ -51,7 +50,7 @@ export function OrdersBoard() {
     setBusy(o.id);
     acknowledge(o.id);
     try {
-      await updateDoc(doc(firebaseClient().db, "orders", o.id), { status: to, updatedAt: serverTimestamp() });
+      await callFn("updateOrderStatus", { orderId: o.id, status: to });
       if (to === "completed") toast({ tone: "success", title: "اتسلّم ✓", description: `${o.customerName} خد نقطتين على الكارت` });
       if (to === "cancelled") toast({ tone: "info", title: "الطلب اتلغى", description: "العميل هيوصله إشعار" });
     } catch {

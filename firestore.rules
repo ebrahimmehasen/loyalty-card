@@ -197,27 +197,10 @@ service cloud.firestore {
           || isOwnerOf(resource.data.brandId)
           || isManagerOfBranch(resource.data.branchId);
       }
-      // الانتقالات المسموحة للموظفين: لقدّام بس، وcompleted/cancelled نهائيين
-      function validStaffTransition(from, to) {
-        return (from == 'pending' && to in ['accepted', 'cancelled'])
-          || (from == 'accepted' && to in ['ready', 'cancelled'])
-          || (from == 'ready' && to in ['completed', 'cancelled']);
-      }
-
       allow read: if (signedIn() && resource.data.uid == request.auth.uid) || isStaffForOrder();
 
-      // الإنشاء من createOrder بس (الأسعار من السيرفر)
-      allow create: if false;
-
-      allow update: if
-        (isStaffForOrder()
-          && onlyChanges(['status', 'updatedAt'])
-          && validStaffTransition(resource.data.status, request.resource.data.status))
-        || (signedIn() && resource.data.uid == request.auth.uid
-          && onlyChanges(['status', 'updatedAt'])
-          && resource.data.status == 'pending'
-          && request.resource.data.status == 'cancelled');
-
+      // الإنشاء من createOrder، وتغيير الحالة من updateOrderStatus بس (الأسعار والنقط من السيرفر)
+      allow create, update: if false;
       allow delete: if false;
     }
 

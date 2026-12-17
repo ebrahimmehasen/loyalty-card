@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 
 /**
@@ -24,7 +25,10 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   env: firebaseWebEnv(),
+  outputFileTracingRoot: path.join(import.meta.dirname, "../.."),
+  // الـ API بيستورد منطق functions/src، فالـ root لازم يبقى الريبو كله
   turbopack: {
+    root: path.join(import.meta.dirname, "../.."),
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],

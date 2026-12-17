@@ -16,7 +16,7 @@ import { BrandThemeProvider } from "@/components/theme/brand-theme-provider";
 import { DEFAULT_BRAND_THEME } from "@/lib/brand-theme";
 import { cairoLocalToDate, dateToCairoLocal, formatDateTime, relativeTime } from "@/lib/cairo";
 import { cn } from "@/lib/cn";
-import { firebaseClient } from "@/lib/firebase-client";
+import { callFn, firebaseClient } from "@/lib/firebase-client";
 import { resizeImage } from "@/lib/image-resize";
 import { CAMPAIGN_BODY_MAX, CAMPAIGN_TITLE_MAX, inSegment, segmentLabel, type Segment, type SegmentType } from "@/lib/segments";
 import { useAllCustomers, useGlobalCampaigns, type GlobalCampaignDoc } from "./admin-data";
@@ -90,7 +90,7 @@ export function AdminCampaignsPage() {
     }
     setBusy(true);
     try {
-      await addDoc(collection(db(), "campaigns"), {
+      const created = await addDoc(collection(db(), "campaigns"), {
         scope: "global",
         ...(brandId ? { brandId } : {}),
         title: title.trim(),
@@ -102,6 +102,8 @@ export function AdminCampaignsPage() {
         createdBy: staff!.user.uid,
         createdAt: serverTimestamp(),
       });
+      // المجدولة بتتبعت من الـ cron (/api/cron/dispatch-campaigns)
+      if (!scheduledAt) await callFn("sendCampaign", { campaignId: created.id });
       toast({ tone: "success", title: scheduledAt ? `اتجدول لـ ${formatDateTime(scheduledAt)}` : "الإعلان بيتبعت دلوقتي ✓" });
       setTitle("");
       setBody("");

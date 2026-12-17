@@ -12,6 +12,17 @@ import 'env.dart';
 const functionsRegion = 'europe-west1';
 FirebaseFunctions appFunctions() => FirebaseFunctions.instanceFor(region: functionsRegion);
 
+/// كل نداءات السيرفر بتعدّي من هنا. على الـ Emulator: Cloud Functions emulator زي الأول.
+/// على المشروع الحقيقي: API الموقع (`/api/fn/<name>`) بنفس البروتوكول ونفس أكواد الأخطاء،
+/// عشان المشروع شغال من غير Blaze (Cloud Functions محتاجة Blaze).
+typedef CallableFactory = HttpsCallable Function(String name, {HttpsCallableOptions? options});
+
+HttpsCallable appCallable(String name, {HttpsCallableOptions? options}) {
+  final opts = options ?? HttpsCallableOptions();
+  if (Env.useEmulators) return appFunctions().httpsCallable(name, options: opts);
+  return appFunctions().httpsCallableFromUrl('${Env.apiBase}/api/fn/$name', options: opts);
+}
+
 /// بيشغّل Firebase، ولو في وضع التطوير بيوصّله بالـ Emulators
 /// (البورتات نفسها اللي في firebase.json).
 Future<void> initFirebase() async {
