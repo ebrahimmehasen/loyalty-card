@@ -63,12 +63,14 @@ npm run make-admin -- --project loyalty-404legend --email you@example.com --name
 
 ## 5) الموقع + منطق السيرفر (Vercel)
 
-✅ مشروع Vercel اسمه `loyalty-card`، مربوط بريبو GitHub، **Root directory: `apps/web`**. أي push على `main` بيعمل deploy أوتوماتيك.
+✅ مشروع Vercel اسمه `loyalty-card`، مربوط بريبو GitHub، **Root directory: `apps/web`**، Node 24. أي push على `main` بيعمل deploy أوتوماتيك. الرابط لحد ما الدومين يشتغل: https://loyalty-card-azure-nine.vercel.app
+
+> ⚠️ خطة Vercel المجانية (Hobby) شروطها للاستخدام غير التجاري. لما المحلات تبدأ تدفع، حوّل لـ Pro (20 دولار في الشهر) أو ارجع لـ Firebase بعد Blaze.
 
 - **منطق السيرفر:** `apps/web/src/app/api/fn/[name]` بينادي نفس كود `functions/src` (بروتوكول Firebase callable)، فالتطبيق واللوحة بينادوه بـ `httpsCallableFromURL`.
 - **المهام المجدولة:** `.github/workflows/cron.yml` (GitHub Actions) بينادي `/api/cron/dispatch-campaigns` كل 5 دقايق و`/api/cron/subscriptions` كل يوم.
   - ✅ `CRON_SECRET` في Vercel وفي GitHub Secrets (نفس القيمة، عشوائية).
-  - ⬜ GitHub ← Settings ← Secrets ← Actions ← `APP_URL` = رابط الموقع (من غير `/` في الآخر). لحد ما يتحط، الـ workflow بيعدّي من غير ما يعمل حاجة.
+  - ✅ GitHub Secret `APP_URL` = `https://loyalty-card-azure-nine.vercel.app` (اتجرّب: فحص الاشتراكات اشتغل من GitHub Actions). ⬜ غيّره لـ `https://loyalty.404legend.space` بعد ما الدومين يشتغل.
 - **متغيّرات البيئة في Vercel:** ✅ إعدادات Firebase بتاعة الويب، و`FIREBASE_PROJECT_ID`، والدومين، ولينكات المتاجر.
   - ✅ `FIREBASE_SERVICE_ACCOUNT` (Sensitive): مفتاح `firebase-adminsdk-fbsvc@loyalty-404legend.iam.gserviceaccount.com`. **في Vercel بس، عمره ما يترفع على GitHub.** لو اتسرّب: Google Cloud ← IAM ← Service accounts ← Keys ← امسحه واعمل واحد جديد.
   - ⬜ `NEXT_PUBLIC_SUPPORT_EMAIL` و`NEXT_PUBLIC_OPERATOR_NAME` (لسه placeholders)، و`ANDROID_SHA256_CERT_FINGERPRINTS` و`APPLE_TEAM_ID` (خطوة 7). أي تعديل محتاج Redeploy.
