@@ -1,6 +1,6 @@
 # المهام المجدولة (بدل Cloud Scheduler اللي محتاج Blaze): بتنادي API الموقع على Vercel.
 # محتاجة في Settings → Secrets and variables → Actions:
-#   APP_URL      رابط الموقع (مثلاً https://loyalty.404legend.space) من غير / في الآخر
+#   APP_URL      رابط الموقع (مثلاً https://loyalty-card-azure-nine.vercel.app) من غير / في الآخر
 #   CRON_SECRET  نفس القيمة اللي في Vercel (16 حرف على الأقل)
 # لو مش متحطوطين، الـ workflow بيعدّي من غير ما يعمل حاجة.
 name: cron

@@ -20,7 +20,7 @@ abstract final class Env {
 
   /// دومين الويب (صفحة الـ QR وسياسة الخصوصية). لازم يطابق appLinkHost/APP_LINK_HOST.
   /// غيّره هنا أو بـ --dart-define=APP_DOMAIN=your.domain
-  static const String appDomain = String.fromEnvironment('APP_DOMAIN', defaultValue: 'loyalty.404legend.space');
+  static const String appDomain = String.fromEnvironment('APP_DOMAIN', defaultValue: 'loyalty-card-azure-nine.vercel.app');
 
   static Uri get privacyUrl => Uri.https(appDomain, '/privacy');
 

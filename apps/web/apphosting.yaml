@@ -12,7 +12,7 @@ runConfig:
 env:
   # الدومين اللي عليه روابط الـ QR (من غير https://). لازم يطابق appLinkHost في التطبيق
   - variable: NEXT_PUBLIC_APP_DOMAIN
-    value: loyalty.404legend.space
+    value: loyalty-card-azure-nine.vercel.app
     availability: [BUILD, RUNTIME]
 
   - variable: NEXT_PUBLIC_PLAY_STORE_URL

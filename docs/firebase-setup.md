@@ -56,7 +56,7 @@ cd apps/mobile && flutter run --dart-define=FAKE_LOCATION=30.0444,31.2357
 
 ## روابط الـ QR (App Links / Universal Links)
 الـ QR فيه `https://{الدومين}/s/{qrToken}`. لو التطبيق متسطّب الرابط بيفتحه على طول، ولو لأ بيفتح صفحة الويب اللي فيها زراير التحميل.
-الدومين في الكود `loyalty.404legend.space`. لو غيّرته، غيّره في الأماكن دي (والقائمة الكاملة في [launch-checklist.md](launch-checklist.md) خطوة 6):
+الدومين في الكود `loyalty-card-azure-nine.vercel.app`. لو غيّرته، غيّره في الأماكن دي (والقائمة الكاملة في [launch-checklist.md](launch-checklist.md) خطوة 6):
 
 | فين | إيه |
 |---|---|

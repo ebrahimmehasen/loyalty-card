@@ -13,7 +13,7 @@
 |---|---|---|
 | حساب Google لمشروع Firebase | كل الـ Backend | ✅ |
 | ~~كارت بنكي لخطة **Blaze**~~ | مش لازم دلوقتي: منطق السيرفر شغال من الموقع على Vercel (خطوة 5). لسه لازم للصور (Storage) ولأكتر من 10 SMS في اليوم | ⬜ |
-| **دومين** | روابط الـ QR واللوحة: `loyalty.404legend.space` | ✅ |
+| **دومين** | روابط الـ QR واللوحة: `loyalty-card-azure-nine.vercel.app` (رابط Vercel المجاني). لو جبت دومين بعدين: خطوة 6 | ✅ |
 | حساب **Google Play Console** (25 دولار مرة واحدة) | رفع أندرويد | ⬜ |
 | حساب **Apple Developer** (99 دولار في السنة) + جهاز Mac | رفع iOS | ⬜ |
 | موبايل أندرويد حقيقي (وآيفون لو متاح) | تجربة الكاميرا والـ GPS والإشعارات وإشعارات القرب | ⬜ |
@@ -23,7 +23,7 @@
 - ✅ **اسم التطبيق على الموبايل:** `Loyalty Card` (Android: `AndroidManifest.xml`، iOS: `Info.plist`). جوه التطبيق النصوص لسه عربي أولاً.
 - ✅ **الـ Package ID** (مايتغيّرش بعد أول رفع): Android `com.loyaltycard.loyalty_card`، iOS `com.loyaltycard.loyaltyCard`.
 - ✅ **استضافة الويب + منطق السيرفر:** Vercel (مشروع `loyalty-card`، Root `apps/web`). `apphosting.yaml` لسه موجود لو اتنقلنا لـ Firebase App Hosting بعد Blaze.
-- ✅ **الدومين:** `loyalty.404legend.space` (Subdomain من `404legend.space`). اتحط في كل الأماكن اللي في خطوة 6.
+- ✅ **الدومين:** `loyalty-card-azure-nine.vercel.app` (رابط Vercel). `loyalty.404legend.space` اتلغى: `404legend.space` على حساب Cloudflare تاني، ومحدش يلمسه عشان afroegypt.
 
 ## 2) مشروع Firebase — `loyalty-404legend`
 
@@ -34,7 +34,7 @@
 3. ✅ **Firestore** في `europe-west1` (جنب الـ Functions)، والقواعد والـ Indexes اترفعوا.
 4. ✅ **Authentication:** Email/Password (الموظفين) وPhone (العملاء).
    - ⚠️ من غير Billing، الـ SMS حدّه **10 رسايل في اليوم**.
-   - ⬜ Settings ← Authorized domains: ضيف `loyalty.404legend.space` بعد ما الدومين يشتغل.
+   - ⬜ Settings ← Authorized domains: ضيف `loyalty-card-azure-nine.vercel.app` (لو احتجنا دخول بـ Google أو popup في الويب).
    - ⬜ قبل تجربة رقم حقيقي على أندرويد: ضيف بصمة SHA-1 و SHA-256 للتطبيق (خطوة 7) وإلا الـ SMS هيفشل.
 5. ⬜ (اختياري لحد دلوقتي) **Blaze** + **Budget alert**. من غيرها كل حاجة شغالة **ماعدا:**
    - **Storage:** صور العملاء والمنيو ولوجوهات البراندات. الرفع هيفشل لحد ما Storage يتفعّل (Blaze ← Storage ← Get started ← `europe-west1`). مسح الحساب بيتخطّى الصور لو مفيش Storage.
@@ -70,18 +70,11 @@ npm run make-admin -- --project loyalty-404legend --email you@example.com --name
 - **منطق السيرفر:** `apps/web/src/app/api/fn/[name]` بينادي نفس كود `functions/src` (بروتوكول Firebase callable)، فالتطبيق واللوحة بينادوه بـ `httpsCallableFromURL`.
 - **المهام المجدولة:** `.github/workflows/cron.yml` (GitHub Actions) بينادي `/api/cron/dispatch-campaigns` كل 5 دقايق و`/api/cron/subscriptions` كل يوم.
   - ✅ `CRON_SECRET` في Vercel وفي GitHub Secrets (نفس القيمة، عشوائية).
-  - ✅ GitHub Secret `APP_URL` = `https://loyalty-card-azure-nine.vercel.app` (اتجرّب: فحص الاشتراكات اشتغل من GitHub Actions). ⬜ غيّره لـ `https://loyalty.404legend.space` بعد ما الدومين يشتغل.
+  - ✅ GitHub Secret `APP_URL` = `https://loyalty-card-azure-nine.vercel.app` (اتجرّب: فحص الاشتراكات اشتغل من GitHub Actions).
 - **متغيّرات البيئة في Vercel:** ✅ إعدادات Firebase بتاعة الويب، و`FIREBASE_PROJECT_ID`، والدومين، ولينكات المتاجر.
   - ✅ `FIREBASE_SERVICE_ACCOUNT` (Sensitive): مفتاح `firebase-adminsdk-fbsvc@loyalty-404legend.iam.gserviceaccount.com`. **في Vercel بس، عمره ما يترفع على GitHub.** لو اتسرّب: Google Cloud ← IAM ← Service accounts ← Keys ← امسحه واعمل واحد جديد.
   - ⬜ `NEXT_PUBLIC_SUPPORT_EMAIL` و`NEXT_PUBLIC_OPERATOR_NAME` (لسه placeholders)، و`ANDROID_SHA256_CERT_FINGERPRINTS` و`APPLE_TEAM_ID` (خطوة 7). أي تعديل محتاج Redeploy.
-- **الدومين `loyalty.404legend.space`:** ✅ متضاف في Vercel. ⬜ الـ DNS بتاع `404legend.space` على **Cloudflare**، فضيف هناك (DNS ← Add record):
-  | Type | Name | Content | Proxy |
-  |---|---|---|---|
-  | `CNAME` | `loyalty` | `96791f4b1a7815a7.vercel-dns-017.com` | **DNS only** (السحابة رمادي) |
-  | `TXT` | `_vercel` | `vc-domain-verify=loyalty.404legend.space,6c81963060ee2564e8ee` | — |
-
-  ماتلمسش سجلات الـ Subdomains التانية. لو Vercel غيّر القيم، خدها من Vercel ← Project ← Settings ← Domains.
-- **التطبيق:** الـ Release بيكلّم `https://loyalty.404legend.space/api/fn/...`. لحد ما الدومين يشتغل: `--dart-define=API_BASE=https://<project>.vercel.app`.
+- **التطبيق:** الـ Release بيكلّم `https://loyalty-card-azure-nine.vercel.app/api/fn/...` (`Env.apiBase`).
 
 تأكد بعد النشر:
 - `https://<domain>/dashboard` بيفتح صفحة الدخول.
@@ -90,7 +83,7 @@ npm run make-admin -- --project loyalty-404legend --email you@example.com --name
 
 ## 6) الدومين في التطبيق
 
-الدومين `loyalty.404legend.space` موجود في الأماكن دي. لو غيّرته، غيّره فيهم كلهم:
+الدومين `loyalty-card-azure-nine.vercel.app` موجود في الأماكن دي. لو جبت دومين بعدين، غيّره فيهم كلهم (وضيفه في Vercel ← Domains، وفي GitHub Secret `APP_URL`، وفي `NEXT_PUBLIC_APP_DOMAIN` على Vercel):
 1. `apps/mobile/android/app/build.gradle.kts` (الافتراضي بتاع `appLinkHost`).
 2. `apps/mobile/ios/Flutter/Debug.xcconfig` و`Release.xcconfig` (`APP_LINK_HOST`).
 3. `apps/web/apphosting.yaml` (`NEXT_PUBLIC_APP_DOMAIN`).
